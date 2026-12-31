@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+/* Colour tokens. Light is the default; dark applies with data-theme="dark" (set from Settings or the system). */
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #efece4;
+  --fg: #1b2036;
+  --muted: #4f5570; /* 6.9:1 on bg */
+  --line: #dcd7cb;
+  --marigold: #f5a524;
+  --on-marigold: #1b2036;
+  --work: #3553d9;
+  --money: #15785b;
+  --health: #c93a4d;
+  --content: #7c3fd1;
+  --personal: #1d7fa0;
+  --sky-top: #cfe3f4;
+  --sky-bottom: #f6e7cf;
+  --star: #b8860b;
+  --focus: #3553d9;
+  --danger: #b42318;
+  --ok: #15785b;
+}
+
+[data-theme="dark"] {
+  --bg: #10142a;
+  --surface: #1a2040;
+  --surface-2: #232b52;
+  --fg: #eef0fa;
+  --muted: #b4bad6; /* 9:1 on bg */
+  --line: #343d66;
+  --marigold: #f5a524;
+  --on-marigold: #1b2036;
+  --work: #8fa6ff;
+  --money: #47c9a4;
+  --health: #ff8595;
+  --content: #c39bff;
+  --personal: #6fd0ee;
+  --sky-top: #0b1030;
+  --sky-bottom: #24204a;
+  --star: #ffd77a;
+  --focus: #8fa6ff;
+  --danger: #ff8a80;
+  --ok: #47c9a4;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-marigold: var(--marigold);
+  --color-on-marigold: var(--on-marigold);
+  --color-work: var(--work);
+  --color-money: var(--money);
+  --color-health: var(--health);
+  --color-content: var(--content);
+  --color-personal: var(--personal);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-display: var(--font-display-face), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body-face), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The Sky */
+.sky {
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  transition: background 600ms ease;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.6); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.star-rise {
+  animation: rise 280ms ease-out both;
+}
+.line-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1200ms ease-out 300ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Touch targets at least 44px */
+.tap {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px; /* stops iOS zooming in */
+}

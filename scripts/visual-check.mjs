@@ -1,0 +1,65 @@
+// Takes screenshots of every screen at 390px and 1440px, light and dark, against the mock Supabase.
+// Usage: node scripts/visual-check.mjs <outDir>
+import { chromium } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+const out = process.argv[2] ?? "shots";
+mkdirSync(out, { recursive: true });
+const BASE = process.env.BASE_URL ?? "http://localhost:3100";
+const ROUTES = ["/", "/plan", "/life", "/life/money", "/life/health", "/life/work", "/life/habits", "/review", "/settings", "/debrief", "/onboarding", "/login"];
+const VIEWS = [
+  { name: "phone", width: 390, height: 844 },
+  { name: "laptop", width: 1440, height: 900 },
+];
+const THEMES = ["light", "dark"];
+
+// A fake session cookie that @supabase/ssr accepts for the mock project ("localhost").
+const session = {
+  access_token: "mock.access.token",
+  token_type: "bearer",
+  expires_in: 3600,
+  expires_at: Math.floor(Date.now() / 1000) + 3600,
+  refresh_token: "mock-refresh",
+  user: { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", email: "visual-check@example.com" },
+};
+const cookieValue = "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url");
+
+const browser = await chromium.launch();
+const problems = [];
+for (const view of VIEWS) {
+  for (const theme of THEMES) {
+    const context = await browser.newContext({
+      viewport: { width: view.width, height: view.height },
+      colorScheme: theme,
+      deviceScaleFactor: 1,
+      isMobile: view.name === "phone",
+      hasTouch: view.name === "phone",
+    });
+    await context.addCookies([{ name: "sb-localhost-auth-token", value: cookieValue, domain: "localhost", path: "/" }]);
+    for (const route of ROUTES) {
+      const page = await context.newPage();
+      page.on("pageerror", (e) => problems.push(`${route} ${view.name} ${theme}: pageerror ${e.message}`));
+      page.on("console", (m) => {
+        if (m.type() === "error") problems.push(`${route} ${view.name} ${theme}: console ${m.text().slice(0, 200)}`);
+      });
+      await page.goto(BASE + route, { waitUntil: "networkidle" }).catch((e) => problems.push(`${route}: ${e.message}`));
+      await page.waitForTimeout(400);
+      const file = join(out, `${route.replace(/\//g, "_") || "_root"}-${view.name}-${theme}.png`.replace(/^_+/, "root_"));
+      await page.screenshot({ path: file, fullPage: true });
+      await page.close();
+    }
+    await context.close();
+  }
+}
+// Signed-out pages: the login screen has no session cookie.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "light", isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => problems.push(`login signed-out: pageerror ${e.message}`));
+  await page.goto(BASE + "/login", { waitUntil: "networkidle" });
+  await page.screenshot({ path: join(out, "login-signed-out-phone-light.png"), fullPage: true });
+  await context.close();
+}
+await browser.close();
+console.log(problems.length ? problems.join("\n") : "no page errors or console errors");
