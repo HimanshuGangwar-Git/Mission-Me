@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { Button, Field, inputClass } from "@/components/ui";
 import { updateProfile } from "@/lib/db/data";
 import { fetchAllUserData, download, toCsv } from "@/lib/export";
@@ -109,8 +110,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8 pb-8">
-      <h1 className="font-display text-3xl font-semibold">Settings</h1>
+    <Screen title="Settings">
       {message ? <p role="status" className="rounded-xl bg-surface-2 p-3">{message}</p> : null}
       {error ? <p role="alert" className="rounded-xl bg-surface-2 p-3 text-danger">{error}</p> : null}
 
@@ -150,7 +150,7 @@ export default function SettingsPage() {
         <h2 id="areas-h" className="font-display text-xl font-semibold">Life areas</h2>
         {LIFE_AREAS.map((a) => (
           <label key={a} className="tap flex items-center gap-3">
-            <input type="checkbox" className="h-5 w-5 accent-[var(--marigold)]" checked={areas.includes(a)} onChange={() => setAreas((v) => toggle(v, a))} /> {a}
+            <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={areas.includes(a)} onChange={() => setAreas((v) => toggle(v, a))} /> {a}
           </label>
         ))}
       </section>
@@ -161,7 +161,7 @@ export default function SettingsPage() {
         {MODULES.map((m) => (
           <label key={m.key} className="tap flex items-center justify-between gap-3">
             <span>{m.label}</span>
-            <input type="checkbox" role="switch" className="h-6 w-11 accent-[var(--marigold)]" checked={modules.includes(m.key)} onChange={() => setModules((v) => toggle(v, m.key))} />
+            <input type="checkbox" role="switch" className="h-6 w-11 accent-[var(--accent)]" checked={modules.includes(m.key)} onChange={() => setModules((v) => toggle(v, m.key))} />
           </label>
         ))}
       </section>
@@ -202,6 +202,6 @@ export default function SettingsPage() {
           <Button type="submit" variant="danger" disabled={deletePending}>{deletePending ? "Deleting…" : "Delete my account"}</Button>
         </form>
       </section>
-    </div>
+    </Screen>
   );
 }

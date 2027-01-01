@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { EmptyBlock, ErrorBlock, Loading } from "@/components/ui";
 import { loadMoneyData } from "@/lib/db/money";
 import { buildMoneyView, type MoneyData, type MoneyView } from "@/lib/finance/view";
@@ -55,21 +56,32 @@ export function MoneyScreen({ title, children, actions }: { title: string; child
 
   if (!isModuleOn(app.profile, "money")) {
     return (
-      <EmptyBlock
-        title="Money is switched off"
-        text="Switch it on in Settings to use it."
-        action={
-          <Link href="/settings" className="tap inline-flex items-center font-semibold underline">
-            Open Settings
-          </Link>
-        }
-      />
+      <Screen title="Money">
+        <EmptyBlock
+          title="Money is switched off"
+          text="Switch it on in Settings to use it."
+          action={
+            <Link href="/settings" className="tap inline-flex items-center font-semibold underline">
+              Open Settings
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   if (error) {
-    return <ErrorBlock title="Money could not load" fix={`${error} Check your connection, then try again.`} onRetry={() => app.bumpData()} />;
+    return (
+      <Screen title={title}>
+        <ErrorBlock title="Money could not load" fix={`${error} Check your connection, then try again.`} onRetry={() => app.bumpData()} />
+      </Screen>
+    );
   }
-  if (!loaded) return <Loading label="Loading money…" />;
+  if (!loaded)
+    return (
+      <Screen title={title}>
+        <Loading label="Loading money…" />
+      </Screen>
+    );
 
   const ctx: MoneyContext = {
     db: app.db,
@@ -82,20 +94,17 @@ export function MoneyScreen({ title, children, actions }: { title: string; child
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-semibold">{title}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          {actions}
-          <button
-            type="button"
-            onClick={() => setHideRaw(hidden ? "0" : "1")}
-            aria-pressed={hidden}
-            className="tap rounded-full bg-surface-2 px-4 text-[15px]"
-          >
-            {hidden ? "Show amounts" : "Hide amounts"}
-          </button>
-        </div>
+    <Screen title={title}>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {actions}
+        <button
+          type="button"
+          onClick={() => setHideRaw(hidden ? "0" : "1")}
+          aria-pressed={hidden}
+          className="tap rounded-full bg-surface-2 px-4 text-[15px]"
+        >
+          {hidden ? "Show amounts" : "Hide amounts"}
+        </button>
       </div>
       <MoneyNav />
       {loaded.view.balancesAddUp ? null : (
@@ -105,6 +114,6 @@ export function MoneyScreen({ title, children, actions }: { title: string; child
         />
       )}
       {children(ctx)}
-    </div>
+    </Screen>
   );
 }

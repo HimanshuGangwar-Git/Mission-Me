@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Button, EmptyBlock, ErrorBlock, Loading, inputClass, useUndo } from "@/components/ui";
+import { Screen } from "@/components/Screen";
+import { Button, EmptyBlock, ErrorBlock, Loading, inputClass, areaClass, useUndo } from "@/components/ui";
 import { addWorkLog, loadWork, restoreWork, softDeleteWork } from "@/lib/db/data";
 import { useLocalValue } from "@/lib/useStore";
 import { formatMinutes } from "@/lib/feedback";
@@ -51,10 +52,24 @@ export default function WorkPage() {
   }, [app.db, app.userId, today, app.dataVersion]);
 
   if (!isModuleOn(app.profile, "work")) {
-    return <EmptyBlock title="Work is switched off" text="Switch it on in Settings to use it." action={<Link href="/settings" className="font-semibold underline">Open Settings</Link>} />;
+    return (
+      <Screen title="Work">
+        <EmptyBlock title="Work is switched off" text="Switch it on in Settings to use it." action={<Link href="/settings" className="font-semibold underline">Open Settings</Link>} />
+      </Screen>
+    );
   }
-  if (error) return <ErrorBlock title="Work could not load" fix={`${error} Check your connection and try again.`} onRetry={() => app.bumpData()} />;
-  if (!logs) return <Loading label="Loading work…" />;
+  if (error)
+    return (
+      <Screen title="Work">
+        <ErrorBlock title="Work could not load" fix={`${error} Check your connection and try again.`} onRetry={() => app.bumpData()} />
+      </Screen>
+    );
+  if (!logs)
+    return (
+      <Screen title="Work">
+        <Loading label="Loading work…" />
+      </Screen>
+    );
 
   const totalMinutes = logs.reduce((s, l) => s + (l.minutes ?? 0), 0);
   // nowMs is refreshed every second while the timer runs.
@@ -130,12 +145,7 @@ export default function WorkPage() {
   const focusSecs = String(elapsedSeconds % 60).padStart(2, "0");
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-semibold">Work</h1>
-        <p className="tabular text-[15px] text-muted">Today: {formatMinutes(totalMinutes)}</p>
-      </div>
-
+    <Screen title="Work" subtitle={`Today: ${formatMinutes(totalMinutes)}`}>
       <section aria-labelledby="focus-h" className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
         <h2 id="focus-h" className="font-display text-xl font-semibold">Focus timer</h2>
         {focusStart === null ? (
@@ -207,10 +217,10 @@ export default function WorkPage() {
               ))}
             </ul>
             <label htmlFor="summary-text" className="sr-only">Work summary text</label>
-            <textarea id="summary-text" readOnly rows={Math.min(8, logs.length + 2)} className={`${inputClass} text-[15px]`} value={summaryText()} />
+            <textarea id="summary-text" readOnly rows={Math.min(8, logs.length + 2)} className={`${areaClass} text-[15px]`} value={summaryText()} />
           </>
         )}
       </section>
-    </div>
+    </Screen>
   );
 }

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { dailyStreak, dueToday } from "@/lib/habits";
-import { buildConstellation, skyPhase } from "@/lib/sky";
 
 describe("habits", () => {
   it("daily habits are always due", () => {
@@ -27,22 +26,5 @@ describe("habits", () => {
     // 12 and 11 use both passes of January, 10 is done, so the streak is 3. 9 is a third miss and ends it.
     const done = new Set(["2027-01-10"]);
     expect(dailyStreak(done, "2027-01-13")).toBe(3);
-  });
-});
-
-describe("sky", () => {
-  it("phases follow the time of day", () => {
-    expect(skyPhase(6 * 60)).toBe("dawn");
-    expect(skyPhase(12 * 60)).toBe("day");
-    expect(skyPhase(18 * 60)).toBe("dusk");
-    expect(skyPhase(23 * 60)).toBe("night");
-    expect(skyPhase(2 * 60)).toBe("night");
-  });
-
-  it("the constellation is the same each time for the same day and results", () => {
-    const a = buildConstellation("2027-01-14", 3, 2, 4);
-    const b = buildConstellation("2027-01-14", 3, 2, 4);
-    expect(a).toEqual(b);
-    expect(buildConstellation("2027-01-15", 3, 2, 4)).not.toEqual(a);
   });
 });

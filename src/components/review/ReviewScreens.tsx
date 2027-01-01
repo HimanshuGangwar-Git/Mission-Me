@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useState, type ReactNode } from "react";
 import { readParam, useMounted } from "@/components/useClientValue";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { Button, EmptyBlock, ErrorBlock, Loading, ProgressBar } from "@/components/ui";
 import { useLoad } from "@/components/useLoad";
 import { loadReviewInput } from "@/lib/db/review";
@@ -76,11 +77,25 @@ export function MonthReviewScreen() {
 
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Review">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!monthKey || !data) return <Loading label="Building your month…" />;
+  if (!monthKey || !data)
+    return (
+      <Screen title="Review">
+        <Loading label="Building your month…" />
+      </Screen>
+    );
   const review = data.review;
-  if (!review) return <Loading label="Building your month…" />;
+  if (!review)
+    return (
+      <Screen title="Review">
+        <Loading label="Building your month…" />
+      </Screen>
+    );
 
   const nav = (
     <nav aria-label="Change month" className="flex flex-wrap items-center gap-2">
@@ -102,15 +117,11 @@ export function MonthReviewScreen() {
   const nothingLogged = review.score.scoredDays === 0 && review.missions.chosen === 0 && review.money.loggedDays === 0 && review.work.logs === 0 && review.journal.daysWritten === 0 && review.content.posts === 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <Screen
+      title={formatMonth(review.monthKey)}
+      subtitle={`${review.from && review.to ? `${formatDate(review.from)} to ${formatDate(review.to)}. ` : ""}${statusText}`}
+    >
       {nav}
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-semibold">{formatMonth(review.monthKey)}</h1>
-        <p className="text-[15px] text-muted">
-          {review.from && review.to ? `${formatDate(review.from)} to ${formatDate(review.to)}. ` : ""}
-          {statusText}
-        </p>
-      </header>
 
       {nothingLogged ? (
         <EmptyBlock
@@ -131,7 +142,7 @@ export function MonthReviewScreen() {
           See the whole year
         </Link>
       </p>
-    </div>
+    </Screen>
   );
 }
 
@@ -299,14 +310,26 @@ export function YearReviewScreen() {
 
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Review">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (year === null || !data?.review) return <Loading label="Building your year…" />;
+  if (year === null || !data?.review)
+    return (
+      <Screen title="Review">
+        <Loading label="Building your year…" />
+      </Screen>
+    );
   const review = data.review;
   const t = review.totals;
 
   return (
-    <div className="flex flex-col gap-6">
+    <Screen
+      title={review.year}
+      subtitle={review.status === "current" ? "The year so far." : "The whole year."}
+    >
       <nav aria-label="Change year" className="flex flex-wrap items-center gap-2">
         <Link href="/review" className="tap inline-flex items-center font-medium underline">
           ← Review
@@ -320,11 +343,6 @@ export function YearReviewScreen() {
           </Button>
         </div>
       </nav>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-semibold">{review.year}</h1>
-        <p className="text-[15px] text-muted">{review.status === "current" ? "The year so far." : "The whole year."}</p>
-      </header>
-
       <Section id="year-totals-h" title="The year in numbers">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           <Stat label="Average score" value={t.averageScore !== null ? String(t.averageScore) : "—"} note={`${t.scoredDays} scored days`} />
@@ -371,6 +389,6 @@ export function YearReviewScreen() {
         </ul>
       </Section>
       <p className="text-sm text-muted">Each month opens its own review. Score bars show the average score out of 100.</p>
-    </div>
+    </Screen>
   );
 }

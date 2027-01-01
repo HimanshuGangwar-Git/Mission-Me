@@ -136,7 +136,7 @@ export function Board({ ctx }: { ctx: ContentContext }) {
 
   function renderColumn(stage: ContentStage): ReactNode {
     const list = cols[stage];
-    const marker = <li key="drop-marker" aria-hidden className="h-1 shrink-0 rounded-full bg-marigold" />;
+    const marker = <li key="drop-marker" aria-hidden className="h-1 shrink-0 rounded-full bg-accent" />;
     // Where the drop line goes, counted among the cards that are not being dragged. -1 when nothing is hovered here.
     const markAt = hover && hover.stage === stage && dragId !== null ? hover.index : -1;
     const out: ReactNode[] = [];
@@ -202,7 +202,7 @@ export function Board({ ctx }: { ctx: ContentContext }) {
               onDragLeave={onColumnDragLeave}
               onDrop={(e) => onColumnDrop(e, stage)}
               className={`flex min-h-[10rem] flex-col gap-2 rounded-2xl p-2 transition-colors ${
-                hover?.stage === stage && dragId ? "bg-marigold/10 ring-1 ring-marigold/50" : "bg-surface-2/60"
+                hover?.stage === stage && dragId ? "bg-accent/10 ring-1 ring-accent/50" : "bg-surface-2/60"
               }`}
             >
               {renderColumn(stage)}

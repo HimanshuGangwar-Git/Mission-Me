@@ -111,7 +111,7 @@ export function CoverField({ ctx, item }: { ctx: ContentContext; item: ContentIt
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <label className="tap inline-flex cursor-pointer items-center justify-center rounded-xl bg-marigold px-4 font-medium text-on-marigold focus-within:ring-2 focus-within:ring-content">
+        <label className="tap inline-flex cursor-pointer items-center justify-center rounded-xl bg-accent px-4 font-medium text-on-accent focus-within:ring-2 focus-within:ring-content">
           {busy ? "Saving…" : path ? "Replace picture" : "Add a picture"}
           <input
             type="file"

@@ -83,7 +83,7 @@ export function CalendarView({ ctx }: { ctx: ContentContext }) {
           title="No posts planned yet"
           text="Give an idea a publish date on the board. It shows up here on its day, and the weeks without posts stay marked as gaps."
           action={
-            <Link href="/life/content" className="tap inline-flex items-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+            <Link href="/life/content" className="tap inline-flex items-center rounded-xl bg-accent px-4 font-medium text-on-accent">
               Open the board
             </Link>
           }
@@ -102,7 +102,7 @@ function WeekStatus({ week }: { week: CalendarWeek }) {
     return <span className="rounded-full bg-ok/10 px-3 py-1 text-sm font-medium text-ok">On track · {plural(week.planned, "post", "posts")}</span>;
   }
   return (
-    <span className="rounded-full bg-marigold px-3 py-1 text-sm font-semibold text-on-marigold">
+    <span className="rounded-full bg-accent px-3 py-1 text-sm font-semibold text-on-accent">
       Gap · {plural(week.gap, "post", "posts")} short
     </span>
   );
@@ -114,7 +114,7 @@ function WeekPanel({ week }: { week: CalendarWeek }) {
     <Panel
       title={`Week of ${dayLabel(week.start)}`}
       action={<WeekStatus week={week} />}
-      className={gap ? "ring-2 ring-marigold" : ""}
+      className={gap ? "ring-2 ring-accent" : ""}
     >
       <p className="text-sm text-muted">
         {week.planned > week.target
@@ -127,7 +127,7 @@ function WeekPanel({ week }: { week: CalendarWeek }) {
           <li
             key={day.date}
             className={`grid min-w-0 grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 rounded-xl p-3 md:grid-cols-1 ${
-              day.isToday ? "bg-marigold/15 ring-1 ring-marigold" : "bg-surface-2/60"
+              day.isToday ? "bg-accent/15 ring-1 ring-accent" : "bg-surface-2/60"
             }`}
           >
             <p className="text-sm font-medium">

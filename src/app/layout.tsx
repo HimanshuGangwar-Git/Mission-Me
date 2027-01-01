@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Figtree, Gabarito } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
-const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body-face", display: "swap" });
+// Gabarito for titles and large numbers, Figtree for everything else (redesign, section 6).
+const display = Gabarito({ subsets: ["latin"], variable: "--font-display-face", display: "swap" });
+const body = Figtree({ subsets: ["latin"], variable: "--font-body-face", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Mission Me",
@@ -15,10 +16,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F4EF" },
-    { media: "(prefers-color-scheme: dark)", color: "#10142A" },
-  ],
+  // The top area is the same deep blue in light and dark mode.
+  themeColor: "#17356B",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

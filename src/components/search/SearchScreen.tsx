@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { Button, EmptyBlock, ErrorBlock, Loading, inputClass } from "@/components/ui";
 import { readParam, useMounted } from "@/components/useClientValue";
 import { runSearch, type SearchOutcome } from "@/lib/db/search";
@@ -61,9 +62,8 @@ export function SearchScreen() {
   const tooShort = text.trim().length > 0 && text.trim().length < SEARCH_MIN_CHARS;
 
   return (
-    <div className="flex flex-col gap-6">
+    <Screen title="Search">
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-semibold">Search</h1>
         <label htmlFor="search-q" className="sr-only">
           Search everything
         </label>
@@ -129,7 +129,7 @@ export function SearchScreen() {
                       <span className="font-semibold">
                         {highlightParts(hit.title, query).map((part, i) =>
                           part.match ? (
-                            <mark key={i} className="rounded bg-marigold/40 px-0.5 text-fg">
+                            <mark key={i} className="rounded bg-accent/40 px-0.5 text-fg">
                               {part.text}
                             </mark>
                           ) : (
@@ -152,6 +152,6 @@ export function SearchScreen() {
           ))}
         </>
       ) : null}
-    </div>
+    </Screen>
   );
 }

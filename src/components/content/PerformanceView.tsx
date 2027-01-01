@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { Button, EmptyBlock, Field, inputClass, Sheet, useUndo } from "@/components/ui";
+import { Button, EmptyBlock, Field, inputClass, areaClass, Sheet, useUndo } from "@/components/ui";
 import { FORMATS, FORMAT_LABELS } from "@/lib/content/board";
 import { IDEA_LIMITS } from "@/lib/content/ideas";
 import { engagementRate, type Group, parseCount, summarisePerformance } from "@/lib/content/performance";
@@ -330,7 +330,7 @@ function PerformanceSheet({ ctx, row, onClose }: { ctx: ContentContext; row: Con
 
         <Field label="Note (optional)" error={errors.note}>
           {(p) => (
-            <textarea {...p} rows={2} maxLength={300} className={`${inputClass} min-h-[44px]`} value={note} onChange={(e) => setNote(e.target.value)} />
+            <textarea {...p} rows={2} maxLength={300} className={`${areaClass} min-h-[44px]`} value={note} onChange={(e) => setNote(e.target.value)} />
           )}
         </Field>
       </form>

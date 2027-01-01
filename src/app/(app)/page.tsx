@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Sky, type PathItem } from "@/components/Sky";
+import { Screen } from "@/components/Screen";
+import { DayDial } from "@/components/today/DayDial";
+import { buildDayEntries, formatDayTitle } from "@/lib/dayBlocks";
 import { TaskSheet } from "@/components/TaskSheet";
 import { Button, EmptyBlock, ErrorBlock, Loading, Sheet, inputClass, useUndo } from "@/components/ui";
 import {
@@ -23,7 +25,7 @@ import {
 import { computeDay, type DayComputed, type DayData } from "@/lib/dayModel";
 import { dailyStreak } from "@/lib/habits";
 import { formatINR } from "@/lib/money";
-import { addDays, formatDate, localParts, parseTimeToMinutes } from "@/lib/time";
+import { addDays, localParts, parseTimeToMinutes } from "@/lib/time";
 import { isModuleOn, todayFor } from "@/lib/today";
 import type { HabitRow, TaskRow } from "@/lib/types";
 
@@ -101,34 +103,25 @@ export default function TodayPage() {
 
   const reload = () => app.bumpData();
 
-  if (state.status === "loading") return <Loading label="Loading today…" />;
+  if (state.status === "loading") return <Screen title="Today"><Loading label="Loading today…" /></Screen>;
   if (state.status === "error") {
-    return <ErrorBlock title="Today could not load" fix={`${state.message} Check your internet connection, then try again.`} onRetry={reload} />;
+    return (
+      <Screen title="Today">
+        <ErrorBlock title="Today could not load" fix={`${state.message} Check your internet connection, then try again.`} onRetry={reload} />
+      </Screen>
+    );
   }
 
   const { data, computed, fromCache } = state;
   const { score, safe } = computed;
   const missions = computed.missions;
   const otherTasks = computed.otherTasks;
-  const doneMissionIds = missions.filter((m) => m.status === "done").map((m) => m.id);
   const debriefDone = data.debrief !== null;
   const debriefMinutes = parseTimeToMinutes(profile.debrief_time) ?? 21 * 60 + 30;
   const showDebriefCard = !debriefDone && minutesNow >= debriefMinutes && !data.dayState?.rest_day;
   const restDay = data.dayState?.rest_day ?? false;
   const overdue = data.tasks.filter((t) => t.status === "open" && t.planned_date !== null && t.planned_date < today && t.deleted_at === null);
   const veryOld = overdue.some((t) => t.planned_date !== null && t.planned_date < addDays(today, -1));
-
-  const pathItems: PathItem[] = [...missions, ...otherTasks]
-    .filter((t) => t.planned_time)
-    .map((t) => ({
-      id: t.id,
-      label: t.title,
-      minutes: parseTimeToMinutes(t.planned_time!.slice(0, 5)),
-      done: t.status === "done",
-    }));
-
-  const wakeMinutes = parseTimeToMinutes(profile.wake_time?.slice(0, 5) ?? "07:00") ?? 7 * 60;
-  const sleepMinutes = parseTimeToMinutes(profile.sleep_time?.slice(0, 5) ?? "23:00") ?? 23 * 60;
 
   // ----- actions -----
   const doneAction = async (task: TaskRow) => {
@@ -249,46 +242,19 @@ export default function TodayPage() {
   const habitsOn = isModuleOn(profile, "habits");
   const waterTarget = profile.water_target_ml;
 
-  return (
+  // Laptop third column: the score, the debrief and habits. On phones it follows the main column.
+  const sideContent = (
     <div className="flex flex-col gap-6">
-      {fromCache ? (
-        <p role="status" className="rounded-xl bg-surface-2 px-3 py-2 text-sm">
-          Showing today from this phone&apos;s saved copy. Reconnect to see the latest.
-        </p>
-      ) : null}
-
-      <Sky
-        minutesNow={minutesNow}
-        dateKey={today}
-        completedMissionIds={doneMissionIds}
-        wakeMinutes={wakeMinutes}
-        sleepMinutes={sleepMinutes}
-        items={pathItems}
-      >
-        <p className="text-sm opacity-80">{formatDate(today)}</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">
-          {greeting(minutesNow)}
-          {profile.display_name ? `, ${profile.display_name}` : ""}
-        </h1>
-        <p className="mt-1 text-[15px] opacity-90">
-          {restDay
-            ? "Rest day. Not scored and does not break streaks."
-            : missions.length === 0
-              ? "Choose your top 3 missions to start."
-              : `${doneMissionIds.length} of ${missions.length} missions done.`}
-        </p>
-      </Sky>
-
       {/* Score status: shown as a number only when there is enough data */}
       <div className="flex flex-wrap items-center gap-3">
         {restDay ? (
           <span className="rounded-full bg-surface-2 px-4 py-2 text-[15px]">Rest day · not scored</span>
         ) : score.status === "scored" ? (
-          <button onClick={() => setBreakdownOpen(true)} className="tap rounded-full bg-surface px-4 py-2 text-[15px] font-semibold tabular">
+          <button onClick={() => setBreakdownOpen(true)} className="tap rounded-full bg-surface-2 px-4 py-2 text-[15px] font-semibold tabular">
             Score so far: {score.score} <span className="font-normal text-muted">· how it&apos;s worked out</span>
           </button>
         ) : (
-          <span className="rounded-full bg-surface px-4 py-2 text-[15px] text-muted">Not enough logged to score today</span>
+          <span className="rounded-full bg-surface-2 px-4 py-2 text-[15px] text-muted">Not enough logged to score today</span>
         )}
         <button onClick={toggleRest} className="tap rounded-full px-3 text-[15px] text-muted underline">
           {restDay ? "Remove rest day" : "Mark rest day"}
@@ -297,19 +263,72 @@ export default function TodayPage() {
 
       {/* Debrief card */}
       {showDebriefCard ? (
-        <Link href="/debrief" className="tap flex items-center justify-between gap-3 rounded-2xl bg-marigold p-5 font-semibold text-on-marigold">
+        <Link href="/debrief" className="tap flex items-center justify-between gap-3 rounded-2xl bg-accent p-5 font-semibold text-on-accent">
           <span>
-            <span className="block font-display text-xl">Start debrief</span>
+            <span className="block font-display text-xl font-bold">Start debrief</span>
             <span className="text-[15px] font-normal">About 2 minutes. Confirm the day and see your score.</span>
           </span>
           <span aria-hidden className="text-2xl">→</span>
         </Link>
       ) : null}
       {debriefDone && data.debrief ? (
-        <Link href="/review" className="tap flex items-center justify-between rounded-2xl bg-surface p-4">
+        <Link href="/review" className="tap flex items-center justify-between rounded-2xl bg-surface-2 p-4">
           <span>Debrief done{data.debrief.score !== null ? ` · score ${data.debrief.score}` : ""}</span>
           <span className="text-muted">See Review →</span>
         </Link>
+      ) : null}
+
+      {/* Habits */}
+      {habitsOn ? (
+        <section aria-labelledby="habits-h" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 id="habits-h" className="font-display text-[22px] font-bold">Habits</h2>
+            <Link href="/life/habits" className="tap px-3 text-[15px] text-muted underline">Manage</Link>
+          </div>
+          {habits.length === 0 ? (
+            <EmptyBlock title="No habits yet" text="Add one small thing you want to do every day." action={<Link href="/life/habits" className="font-semibold underline">Add a habit</Link>} />
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {habits.map((h) => (
+                <li key={h.id}>
+                  <HabitChip habit={h} done={doneHabitToday(h.id)} onToggle={() => toggleHabit(h)} onLong={() => setHabitSheet(h)} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+
+  const dialEntries = buildDayEntries({ tasks: [...missions, ...otherTasks], wakeTime: profile.wake_time, sleepTime: profile.sleep_time });
+
+  return (
+    <Screen
+      title={formatDayTitle(today)}
+      subtitle={`${greeting(minutesNow)}${profile.display_name ? `, ${profile.display_name}` : ""}`}
+      actions={
+        <Link href="/debrief" className="tap inline-flex items-center rounded-full bg-top-active px-4 text-[15px] font-semibold text-top-active-fg">
+          Review
+        </Link>
+      }
+      top={
+        <DayDial
+          entries={dialEntries}
+          nowHour={minutesNow / 60}
+          emptyAction={
+            <Link href="/plan" className="tap inline-flex min-h-12 items-center rounded-full bg-top-active px-5 font-semibold text-top-active-fg">
+              Plan the day
+            </Link>
+          }
+        />
+      }
+      side={sideContent}
+    >
+      {fromCache ? (
+        <p role="status" className="mb-6 rounded-2xl bg-surface-2 px-4 py-3 text-[15px]">
+          Showing today from this phone&apos;s saved copy. Reconnect to see the latest.
+        </p>
       ) : null}
 
       {/* Leftovers from before today */}
@@ -331,7 +350,7 @@ export default function TodayPage() {
       {/* Missions */}
       <section aria-labelledby="missions-h" className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 id="missions-h" className="font-display text-xl font-semibold">Top 3 missions</h2>
+          <h2 id="missions-h" className="font-display text-[22px] font-bold">Top three today</h2>
           {missions.length < 3 && !restDay ? (
             <Button variant="ghost" onClick={() => setPickerOpen(true)} className="px-3">
               {missions.length === 0 ? "Choose" : "Add"}
@@ -363,32 +382,6 @@ export default function TodayPage() {
         )}
       </section>
 
-      {/* Habits */}
-      {habitsOn ? (
-        <section aria-labelledby="habits-h" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 id="habits-h" className="font-display text-xl font-semibold">Habits</h2>
-            <Link href="/life/habits" className="tap px-3 text-[15px] text-muted underline">Manage</Link>
-          </div>
-          {habits.length === 0 ? (
-            <EmptyBlock title="No habits yet" text="Add one small thing you want to do every day." action={<Link href="/life/habits" className="font-semibold underline">Add a habit</Link>} />
-          ) : (
-            <ul className="flex flex-wrap gap-2">
-              {habits.map((h) => (
-                <li key={h.id}>
-                  <HabitChip
-                    habit={h}
-                    done={doneHabitToday(h.id)}
-                    onToggle={() => toggleHabit(h)}
-                    onLong={() => setHabitSheet(h)}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ) : null}
-
       {/* Other tasks */}
       <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
@@ -404,7 +397,7 @@ export default function TodayPage() {
                 <input
                   type="checkbox"
                   aria-label={`Mark done: ${t.title}`}
-                  className="tap h-6 w-6 accent-[var(--marigold)]"
+                  className="tap h-6 w-6 accent-[var(--accent)]"
                   checked={t.status === "done"}
                   onChange={() => (t.status === "done" ? reopen(t) : doneAction(t))}
                 />
@@ -507,7 +500,7 @@ export default function TodayPage() {
           undo.feedback(`${h.name} archived`);
         }}
       />
-    </div>
+    </Screen>
   );
 }
 
@@ -584,7 +577,7 @@ function MissionCard({
           <button
             aria-label={done ? `Reopen ${task.title}` : `Mark done: ${task.title}`}
             onClick={done ? onReopen : onDone}
-            className="tap mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-fg bg-marigold text-on-marigold"
+            className="tap mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-fg bg-accent text-on-accent"
           >
             {done ? "✓" : ""}
           </button>

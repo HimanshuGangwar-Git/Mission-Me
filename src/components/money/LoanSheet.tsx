@@ -97,7 +97,7 @@ export function LoanSheet({ onClose, data, today }: { onClose: () => void; data:
         {accounts.length === 0 ? (
           <div className="flex flex-col gap-3 rounded-2xl bg-surface-2 p-4">
             <p className="text-[15px]">Add an account first. Lent and borrowed money moves through an account.</p>
-            <Link href="/life/money/accounts" className="tap inline-flex items-center justify-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+            <Link href="/life/money/accounts" className="tap inline-flex items-center justify-center rounded-xl bg-accent px-4 font-medium text-on-accent">
               Add an account
             </Link>
           </div>

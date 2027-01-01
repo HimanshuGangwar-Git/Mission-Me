@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Button, EmptyBlock, ErrorBlock, Field, Loading, Sheet, inputClass, useUndo } from "@/components/ui";
+import { Screen } from "@/components/Screen";
+import { Button, EmptyBlock, ErrorBlock, Field, Loading, Sheet, inputClass, areaClass, useUndo } from "@/components/ui";
 import { useLoad } from "@/components/useLoad";
 import {
   documentFileUrl,
@@ -193,7 +194,7 @@ function HomeItemForm({ item, initialKind, onDone }: { item: HomeItemRow | null;
         </Field>
       ) : null}
       <Field label="Notes">
-        {(p) => <textarea {...p} rows={3} value={draft.notes} maxLength={HOME_LIMITS.notes} onChange={(e) => set("notes", e.target.value)} className={inputClass} />}
+        {(p) => <textarea {...p} rows={3} value={draft.notes} maxLength={HOME_LIMITS.notes} onChange={(e) => set("notes", e.target.value)} className={areaClass} />}
       </Field>
       {error && !["Name", "Repeat"].some((k) => error.includes(k)) ? (
         <p role="alert" className="text-sm text-danger">
@@ -249,22 +250,33 @@ export function HomeScreen() {
 
   if (!on) {
     return (
-      <EmptyBlock
-        title="Home is switched off"
-        text="Switch it on in Settings to use it."
-        action={
-          <Link href="/settings" className="font-semibold underline">
-            Open Settings
-          </Link>
-        }
-      />
+      <Screen title="Home">
+        <EmptyBlock
+          title="Home is switched off"
+          text="Switch it on in Settings to use it."
+          action={
+            <Link href="/settings" className="font-semibold underline">
+              Open Settings
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Home">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!data) return <Loading label="Loading home…" />;
+  if (!data)
+    return (
+      <Screen title="Home">
+        <Loading label="Loading home…" />
+      </Screen>
+    );
 
   async function run(action: () => Promise<void>) {
     setProblem(null);
@@ -321,16 +333,15 @@ export function HomeScreen() {
   const nothing = data.items.filter((i) => !i.archived).length === 0 && data.shopping.length === 0;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">Home</h1>
-          <p className="text-[15px] text-muted">Renewals, warranties, chores, trips and shopping in one place.</p>
-        </div>
+    <Screen
+      title="Home"
+      subtitle="Renewals, warranties, chores, trips and shopping in one place."
+      actions={
         <Button variant="primary" onClick={() => setSheet({ open: true, item: null, kind: "renewal" })}>
           Add
         </Button>
-      </div>
+      }
+    >
 
       {problem ? (
         <p role="alert" className="text-sm text-danger">
@@ -351,7 +362,7 @@ export function HomeScreen() {
       ) : null}
 
       {attention.length > 0 ? (
-        <section aria-labelledby="attention-h" className="flex flex-col gap-3 rounded-2xl border border-marigold/50 bg-surface p-5">
+        <section aria-labelledby="attention-h" className="flex flex-col gap-3 rounded-2xl border border-accent/50 bg-surface p-5">
           <h2 id="attention-h" className="font-display text-xl font-semibold">
             Needs attention
           </h2>
@@ -475,7 +486,7 @@ export function HomeScreen() {
               {group.open.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-2">
                   <label className="tap flex flex-1 cursor-pointer items-center gap-3">
-                    <input type="checkbox" checked={false} onChange={() => toggleBought(item)} className="h-5 w-5 accent-[var(--marigold)]" />
+                    <input type="checkbox" checked={false} onChange={() => toggleBought(item)} className="h-5 w-5 accent-[var(--accent)]" />
                     <span>
                       {item.name}
                       {item.quantity ? <span className="text-muted"> · {item.quantity}</span> : null}
@@ -494,7 +505,7 @@ export function HomeScreen() {
                   {group.done.map((item) => (
                     <li key={item.id} className="flex items-center justify-between gap-2">
                       <label className="tap flex flex-1 cursor-pointer items-center gap-3 text-muted">
-                        <input type="checkbox" checked onChange={() => toggleBought(item)} className="h-5 w-5 accent-[var(--marigold)]" />
+                        <input type="checkbox" checked onChange={() => toggleBought(item)} className="h-5 w-5 accent-[var(--accent)]" />
                         <span className="line-through">{item.name}</span>
                       </label>
                       <Button variant="ghost" className="text-danger" onClick={() => removeShopping(item)} aria-label={`Remove ${item.name} from ${group.listName}`}>
@@ -553,7 +564,7 @@ export function HomeScreen() {
       </section>
 
       <HomeItemSheet open={sheet.open} item={sheet.item} initialKind={sheet.kind} onClose={() => setSheet({ open: false, item: null, kind: "renewal" })} />
-    </div>
+    </Screen>
   );
 }
 
@@ -668,7 +679,7 @@ function DocumentForm({ doc, items, onDone }: { doc: DocumentRow | null; items: 
         </p>
       </div>
       <Field label="Notes">
-        {(p) => <textarea {...p} rows={2} value={draft.notes} maxLength={2000} onChange={(e) => set("notes", e.target.value)} className={inputClass} />}
+        {(p) => <textarea {...p} rows={2} value={draft.notes} maxLength={2000} onChange={(e) => set("notes", e.target.value)} className={areaClass} />}
       </Field>
       {error && !error.includes("name") ? (
         <p role="alert" className="text-sm text-danger">
@@ -699,22 +710,33 @@ export function DocumentsScreen() {
 
   if (!on) {
     return (
-      <EmptyBlock
-        title="Home is switched off"
-        text="Switch it on in Settings to use documents."
-        action={
-          <Link href="/settings" className="font-semibold underline">
-            Open Settings
-          </Link>
-        }
-      />
+      <Screen title="Documents">
+        <EmptyBlock
+          title="Home is switched off"
+          text="Switch it on in Settings to use documents."
+          action={
+            <Link href="/settings" className="font-semibold underline">
+              Open Settings
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Documents">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!data) return <Loading label="Loading documents…" />;
+  if (!data)
+    return (
+      <Screen title="Documents">
+        <Loading label="Loading documents…" />
+      </Screen>
+    );
 
   async function openFile(doc: DocumentRow) {
     if (!doc.file_path) return;
@@ -750,19 +772,16 @@ export function DocumentsScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/life/home" className="tap inline-flex items-center font-medium underline">
-        ← Home
-      </Link>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">Documents</h1>
-          <p className="text-[15px] text-muted">Keep the papers you look for in a hurry. Files are private, and you open them through a short link.</p>
-        </div>
+    <Screen
+      title="Documents"
+      subtitle="Keep the papers you look for in a hurry. Files are private, and you open them through a short link."
+      back={{ href: "/life/home", label: "Home" }}
+      actions={
         <Button variant="primary" onClick={() => setSheet({ open: true, doc: null })}>
           Add
         </Button>
-      </div>
+      }
+    >
 
       {problem ? (
         <p role="alert" className="text-sm text-danger">
@@ -823,6 +842,6 @@ export function DocumentsScreen() {
       <Sheet open={sheet.open} onClose={() => setSheet({ open: false, doc: null })} title={sheet.doc ? "Edit document" : "Add a document"}>
         {sheet.open ? <DocumentForm key={sheet.doc?.id ?? "new"} doc={sheet.doc} items={data.items} onDone={() => setSheet({ open: false, doc: null })} /> : null}
       </Sheet>
-    </div>
+    </Screen>
   );
 }

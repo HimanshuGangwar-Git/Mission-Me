@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { EmptyBlock, ErrorBlock, Loading } from "@/components/ui";
 import { loadDebriefs } from "@/lib/db/data";
 import { addDays, formatDate } from "@/lib/time";
@@ -36,8 +37,18 @@ export default function ReviewPage() {
     return { week: within(7), month: within(30), total: scored.length };
   }, [debriefs, today]);
 
-  if (error) return <ErrorBlock title="Review could not load" fix={`${error} Check your connection and try again.`} onRetry={() => app.bumpData()} />;
-  if (!debriefs) return <Loading label="Loading your days…" />;
+  if (error)
+    return (
+      <Screen title="Review">
+        <ErrorBlock title="Review could not load" fix={`${error} Check your connection and try again.`} onRetry={() => app.bumpData()} />
+      </Screen>
+    );
+  if (!debriefs)
+    return (
+      <Screen title="Review">
+        <Loading label="Loading your days…" />
+      </Screen>
+    );
 
   const bars = Array.from({ length: 30 }, (_, i) => {
     const date = addDays(today, -(29 - i));
@@ -46,8 +57,7 @@ export default function ReviewPage() {
   });
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-semibold">Review</h1>
+    <Screen title="Review">
 
       <nav aria-label="Review periods" className="grid gap-3 md:grid-cols-2">
         <Link href="/review/month" className="tap flex flex-col gap-1 rounded-2xl bg-surface p-5">
@@ -79,7 +89,7 @@ export default function ReviewPage() {
               {bars.map((b) => (
                 <div key={b.date} className="flex h-full flex-1 flex-col justify-end" title={`${formatDate(b.date)}: ${b.score ?? "no score"}`}>
                   <div
-                    className={`w-full rounded-t ${b.score === null ? "bg-transparent" : "bg-marigold"}`}
+                    className={`w-full rounded-t ${b.score === null ? "bg-transparent" : "bg-accent"}`}
                     style={{ height: b.score === null ? (b.saved ? "4px" : "0") : `${Math.max(4, b.score)}%`, opacity: b.score === null && b.saved ? 0.4 : 1, background: b.score === null && b.saved ? "var(--muted)" : undefined }}
                   />
                 </div>
@@ -88,26 +98,6 @@ export default function ReviewPage() {
             <p className="mt-2 text-sm text-muted">Each bar is a day. Grey: saved without a score.</p>
           </section>
 
-          <section aria-labelledby="sky-h" className="flex flex-col gap-3">
-            <h2 id="sky-h" className="font-display text-xl font-semibold">Your sky</h2>
-            <p className="text-[15px] text-muted">Each debrief saves a small constellation from that day. It stays the same each time you open it.</p>
-            <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">
-              {debriefs.slice(0, 30).map((d) => (
-                <li key={d.id}>
-                  <button className="tap flex w-full flex-col items-center gap-1 rounded-2xl bg-[#1F2456] p-2 text-[#EEF0FA]" onClick={() => setOpen(open === d.id ? null : d.id)} aria-expanded={open === d.id}>
-                    <svg viewBox="0 0 100 60" className="w-full" aria-hidden>
-                      {d.constellation.map((s, i, arr) =>
-                        i < arr.length - 1 ? <line key={i} x1={s.x * 100} y1={s.y * 60} x2={arr[i + 1]!.x * 100} y2={arr[i + 1]!.y * 60} stroke="#FFD77A" strokeWidth={0.6} /> : null,
-                      )}
-                      {d.constellation.map((s, i) => <circle key={`c${i}`} cx={s.x * 100} cy={s.y * 60} r={Math.max(1, s.size / 2)} fill="#FFD77A" />)}
-                    </svg>
-                    <span className="text-xs tabular">{formatDate(d.debrief_date)}</span>
-                    <span className="text-xs tabular">{d.score !== null ? `${d.score}/100` : "not scored"}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
 
           <section aria-labelledby="history-h" className="flex flex-col gap-3">
             <h2 id="history-h" className="font-display text-xl font-semibold">Daily history</h2>
@@ -150,7 +140,7 @@ export default function ReviewPage() {
           <p className="text-sm text-muted">{stats.total} scored day{stats.total === 1 ? "" : "s"} so far. Weekly reviews come in a later update.</p>
         </>
       )}
-    </div>
+    </Screen>
   );
 }
 

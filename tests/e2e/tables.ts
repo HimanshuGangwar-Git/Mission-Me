@@ -13,6 +13,10 @@ export const USER_TABLES = [
   // Phase 5 (migration 0006)
   "health_medicines", "health_dose_logs", "health_appointments", "journal_entries", "learning_items", "learning_notes",
   "people", "home_items", "shopping_items", "documents",
+  // Calendar (migration 0007)
+  "calendar_events", "calendar_exceptions",
+  // Reminders (migration 0008)
+  "reminders", "reminder_sends",
 ] as const;
 
 // Private buckets. Each file sits in a folder named by its owner's user id.
