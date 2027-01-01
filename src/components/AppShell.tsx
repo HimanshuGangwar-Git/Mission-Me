@@ -34,6 +34,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Laptop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col gap-1 border-r border-line bg-surface px-4 py-6 md:sticky md:top-0 md:flex md:h-dvh">
         <p className="font-display px-3 pb-4 text-xl font-semibold">Mission Me</p>
+        <Link href="/search" className="tap flex items-center gap-3 rounded-xl px-3 text-muted hover:bg-surface-2" aria-current={pathname === "/search" ? "page" : undefined}>
+          <span aria-hidden className="text-lg leading-none">⌕</span>
+          <span className="text-[15px]">Search</span>
+        </Link>
         {ITEMS.slice(0, 2).map((item) => (
           <NavLink key={item.href} item={item} active={isActive(item.href)} />
         ))}
@@ -48,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ))}
         <div className="mt-auto">
           <Link href="/settings" className="tap flex items-center gap-3 rounded-xl px-3 hover:bg-surface-2" aria-current={pathname === "/settings" ? "page" : undefined}>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-personal font-semibold text-white" aria-hidden>{initial}</span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-personal font-semibold text-on-personal" aria-hidden>{initial}</span>
             Settings
           </Link>
         </div>
@@ -58,9 +62,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Phone header with avatar */}
         <header className="flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top)+12px)] md:hidden">
           <p className="font-display text-lg font-semibold">Mission Me</p>
-          <Link href="/settings" aria-label="Settings" className="tap grid h-11 w-11 place-items-center rounded-full bg-personal font-semibold text-white">
-            {initial}
-          </Link>
+          <div className="flex items-center gap-1">
+            <Link href="/search" aria-label="Search" className="tap grid h-11 w-11 place-items-center rounded-full text-xl text-fg hover:bg-surface-2">
+              <span aria-hidden>⌕</span>
+            </Link>
+            <Link href="/settings" aria-label="Settings" className="tap grid h-11 w-11 place-items-center rounded-full bg-personal font-semibold text-on-personal">
+              {initial}
+            </Link>
+          </div>
         </header>
         {!app.online ? (
           <p role="status" className="mx-4 mt-2 rounded-xl bg-surface-2 px-3 py-2 text-sm">

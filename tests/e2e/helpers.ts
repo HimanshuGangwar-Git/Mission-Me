@@ -53,6 +53,24 @@ export async function clearJourneyData(email: string, password: string) {
     if (error) throw new Error(`Could not clear ${table}: ${error.message}`);
   }
 
+  // Phase 5: the rows the Phase 5 tests make. Documents go first, since they point at home items.
+  // Medicine doses and learning notes are removed with their parents.
+  const phase5Steps: Array<[string, PromiseLike<{ error: { message: string } | null }>]> = [
+    ["documents", db.from("documents").delete().like("title", "E2E %")],
+    ["home_items", db.from("home_items").delete().like("title", "E2E %")],
+    ["shopping_items", db.from("shopping_items").delete().like("name", "E2E %")],
+    ["health_medicines", db.from("health_medicines").delete().like("name", "E2E %")],
+    ["health_appointments", db.from("health_appointments").delete().like("title", "E2E %")],
+    ["learning_items", db.from("learning_items").delete().like("title", "E2E %")],
+    ["people", db.from("people").delete().like("name", "E2E %")],
+    ["journal_entries", db.from("journal_entries").delete().like("body", "E2E %")],
+    ["health_logs", db.from("health_logs").delete().like("title", "E2E %")],
+  ];
+  for (const [table, step] of phase5Steps) {
+    const { error } = await step;
+    if (error) throw new Error(`Could not clear ${table}: ${error.message}`);
+  }
+
   // Receipt photos and content cover pictures the tests uploaded: each user's files sit in folders named by entry id.
   const userId = signIn.user?.id;
   if (userId) {

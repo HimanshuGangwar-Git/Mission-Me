@@ -29,7 +29,7 @@ export default function LifePage() {
           ))}
         </ul>
       )}
-      <p className="text-sm text-muted">More areas (Journal, Learning, People, Home) arrive in later updates. They are not shown until they work.</p>
+      <p className="text-sm text-muted">Search everything from the search button at the top of the screen.</p>
     </div>
   );
 }

@@ -99,7 +99,7 @@ export function CalendarView({ ctx }: { ctx: ContentContext }) {
 
 function WeekStatus({ week }: { week: CalendarWeek }) {
   if (week.state === "on-track") {
-    return <span className="rounded-full bg-ok/15 px-3 py-1 text-sm font-medium text-ok">On track · {plural(week.planned, "post", "posts")}</span>;
+    return <span className="rounded-full bg-ok/10 px-3 py-1 text-sm font-medium text-ok">On track · {plural(week.planned, "post", "posts")}</span>;
   }
   return (
     <span className="rounded-full bg-marigold px-3 py-1 text-sm font-semibold text-on-marigold">
