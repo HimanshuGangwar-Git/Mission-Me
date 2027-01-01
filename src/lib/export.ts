@@ -21,6 +21,12 @@ export const EXPORT_TABLES = [
   "budgets",
   "loans",
   "loan_payments",
+  "content_items",
+  "content_versions",
+  "content_steps",
+  "content_templates",
+  "content_performance",
+  "content_settings",
 ] as const;
 
 type ExportTable = (typeof EXPORT_TABLES)[number];
@@ -28,8 +34,8 @@ type ExportTable = (typeof EXPORT_TABLES)[number];
 // Rows are read in pages of this size. The server returns at most 1000 rows per request, so one request could drop rows.
 const PAGE_SIZE = 1000;
 
-// The column that orders a table's rows without repeats. Most tables have an id; these two do not.
-const ORDER_BY: Partial<Record<ExportTable, string>> = { profiles: "user_id", day_states: "state_date" };
+// The column that orders a table's rows without repeats. Most tables have an id; these three do not.
+const ORDER_BY: Partial<Record<ExportTable, string>> = { profiles: "user_id", day_states: "state_date", content_settings: "user_id" };
 
 async function fetchTable(db: Db, table: ExportTable): Promise<Record<string, unknown>[]> {
   const orderBy = ORDER_BY[table] ?? "id";

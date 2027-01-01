@@ -246,3 +246,99 @@ export type ProfileRow = {
   theme: "system" | "light" | "dark";
   onboarded_at: string | null;
 };
+
+// ---------- Content (Phase 4) ----------
+
+export type ContentStage = "idea" | "script" | "shoot" | "edit" | "ready" | "posted";
+export type ContentFormat = "reel" | "post" | "story" | "short" | "long_video";
+
+export type ContentItemRow = {
+  id: string;
+  name: string;
+  stage: ContentStage;
+  sort_order: number;
+  format: ContentFormat;
+  topic: string;
+  /** The main publish date. Production steps are counted back from it. */
+  publish_date: string | null;
+  hook: string;
+  script: string;
+  shot_list: string;
+  caption: string;
+  hashtags: string;
+  publish_title: string;
+  description: string;
+  reference_links: string;
+  /** Path of the cover or thumbnail in the private content-covers bucket. */
+  cover_path: string | null;
+  template_id: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** One platform version of an idea: one post, with its own date. */
+export type ContentVersionRow = {
+  id: string;
+  item_id: string;
+  format: ContentFormat;
+  publish_date: string | null;
+  status: "planned" | "posted";
+  posted_on: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ContentStepRow = {
+  id: string;
+  item_id: string;
+  title: string;
+  lead_days: number;
+  sort_order: number;
+  /** The Plan task for this step. Null when the task was removed from Plan. */
+  task_id: string | null;
+  /** The done state, used only while the step has no task. */
+  done: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ContentTemplateStep = { title: string; lead_days: number };
+
+export type ContentTemplateRow = {
+  id: string;
+  name: string;
+  format: ContentFormat;
+  topic: string;
+  steps: ContentTemplateStep[];
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ContentPerformanceRow = {
+  id: string;
+  item_id: string | null;
+  version_id: string | null;
+  format: ContentFormat;
+  topic: string;
+  posted_on: string;
+  views: number;
+  likes: number;
+  comments: number;
+  saves: number;
+  followers_gained: number;
+  note: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ContentSettingsRow = {
+  user_id: string;
+  posts_per_week: number;
+  created_at: string;
+  updated_at: string;
+};

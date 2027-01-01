@@ -1,5 +1,5 @@
 // Local stand-in for the Supabase REST and Auth endpoints. Used ONLY to render screens for a visual check.
-// It returns one fake signed-in user, and visual-check rows for the Money screens. The rows live only in this
+// It returns one fake signed-in user, and visual-check rows for the Money and Content screens. The rows live only in this
 // process's memory and are never written to a real account. It is not used in production.
 import { createServer } from "node:http";
 
@@ -52,6 +52,87 @@ const future = (days) => {
 const stamp = "2027-01-01T00:00:00Z";
 const base = (id) => ({ id, user_id: USER_ID, created_at: stamp, updated_at: stamp });
 
+// ---------- Visual-check content rows (Phase 4) ----------
+function contentFixtures() {
+  const cover = `${USER_ID}/c-idea-5/cover.svg`;
+  const item = (id, over) => ({
+    ...base(id),
+    name: "Visual idea",
+    stage: "idea",
+    sort_order: 0,
+    format: "reel",
+    topic: "",
+    publish_date: null,
+    hook: "",
+    script: "",
+    shot_list: "",
+    caption: "",
+    hashtags: "",
+    publish_title: "",
+    description: "",
+    reference_links: "",
+    cover_path: null,
+    template_id: null,
+    deleted_at: null,
+    ...over,
+  });
+  const taskRow = (id, over) => ({
+    ...base(id),
+    title: "",
+    notes: "Made from the content board.",
+    life_area: "content",
+    priority: 2,
+    planned_date: null,
+    planned_time: null,
+    estimated_minutes: null,
+    mission_date: null,
+    move_count: 0,
+    repeat_kind: "none",
+    repeat_days: [],
+    repeat_interval: null,
+    repeat_day: null,
+    status: "open",
+    completed_at: null,
+    deleted_at: null,
+    ...over,
+  });
+  return {
+    content_items: [
+      item("c-idea-1", { name: "Morning walk reel", topic: "Health", hook: "Stop scrolling at 6am", caption: "A short walk, every day.", hashtags: "#morning #health", reference_links: "https://example.com/a\nhttps://example.com/b" }),
+      item("c-idea-2", { name: "Budget in five minutes", stage: "script", format: "short", topic: "Money", publish_date: future(3) }),
+      item("c-idea-3", { name: "Cheap lunch ideas", stage: "shoot", format: "post", topic: "Money", publish_date: future(5) }),
+      item("c-idea-4", { name: "Ten weeks of saving", stage: "edit", format: "long_video", topic: "Money", publish_date: future(9) }),
+      item("c-idea-5", { name: "Sleep routine", stage: "ready", topic: "Health", publish_date: future(12), cover_path: cover }),
+      item("c-idea-6", { name: "Sunday reset", stage: "posted", format: "story", topic: "Habits", publish_date: onDay(2) }),
+      item("c-idea-7", { name: "Deleted idea", deleted_at: stamp }),
+    ],
+    content_versions: [
+      { ...base("v-1"), item_id: "c-idea-1", format: "short", publish_date: future(4), status: "planned", posted_on: null, deleted_at: null },
+      { ...base("v-2"), item_id: "c-idea-5", format: "post", publish_date: future(13), status: "posted", posted_on: onDay(1), deleted_at: null },
+    ],
+    content_steps: [
+      { ...base("s-1"), item_id: "c-idea-2", title: "Write the script", lead_days: 5, sort_order: 0, task_id: "t-1", done: false, deleted_at: null },
+      { ...base("s-2"), item_id: "c-idea-2", title: "Film the take", lead_days: 3, sort_order: 1, task_id: "t-2", done: true, deleted_at: null },
+      { ...base("s-3"), item_id: "c-idea-2", title: "Edit and add captions", lead_days: 1, sort_order: 2, task_id: null, done: false, deleted_at: null },
+      { ...base("s-4"), item_id: "c-idea-5", title: "Make the thumbnail", lead_days: 2, sort_order: 0, task_id: null, done: true, deleted_at: null },
+    ],
+    content_templates: [
+      { ...base("tp-1"), name: "Weekly reel", format: "reel", topic: "Money", steps: [{ title: "Script", lead_days: 5 }, { title: "Film", lead_days: 3 }, { title: "Edit", lead_days: 1 }], deleted_at: null },
+      { ...base("tp-2"), name: "Long video deep dive", format: "long_video", topic: "", steps: [], deleted_at: null },
+    ],
+    content_performance: [
+      { ...base("p-1"), item_id: "c-idea-6", version_id: null, format: "story", topic: "Money", posted_on: onDay(2), views: 1200, likes: 90, comments: 12, saves: 30, followers_gained: 8, note: "Visual note", deleted_at: null },
+      { ...base("p-2"), item_id: null, version_id: null, format: "reel", topic: "Health", posted_on: onDay(1), views: 800, likes: 60, comments: 5, saves: 20, followers_gained: 3, note: "", deleted_at: null },
+      { ...base("p-3"), item_id: null, version_id: null, format: "reel", topic: "Money", posted_on: onDay(1), views: 0, likes: 0, comments: 0, saves: 0, followers_gained: 0, note: "", deleted_at: null },
+    ],
+    content_settings: [{ user_id: USER_ID, posts_per_week: 3, created_at: stamp, updated_at: stamp }],
+    tasks: [
+      taskRow("t-1", { title: "Content: Budget in five minutes · Write the script", planned_date: future(-2) }),
+      taskRow("t-2", { title: "Content: Budget in five minutes · Film the take", planned_date: future(0), status: "done", completed_at: stamp }),
+    ],
+  };
+}
+
 const fixtures = {
   accounts: [
     { ...base("a-bank"), name: "Visual savings", kind: "bank", last4: "4321", opening_balance_paise: 25000000, archived: false, sort_order: 0 },
@@ -91,7 +172,11 @@ const fixtures = {
   ],
   loan_payments: [{ ...base("lp-1"), loan_id: "l-lent", account_id: "a-bank", amount_paise: 100000, payment_date: onDay(2), note: "", deleted_at: null }],
   import_batches: [],
+  ...contentFixtures(),
 };
+
+// A plain image for the cover preview. It stands in for a signed link to a private file.
+const COVER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3fd1"/><stop offset="1" stop-color="#f2b233"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><text x="320" y="190" font-size="40" text-anchor="middle" fill="#ffffff" font-family="sans-serif">Visual cover</text></svg>`;
 
 createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
@@ -108,6 +193,14 @@ createServer((req, res) => {
   if (req.method === "OPTIONS") return json(204, {});
   if (url.pathname === "/auth/v1/user") return json(200, user);
   if (url.pathname.startsWith("/auth/v1/")) return json(200, { user, session: null });
+  if (url.pathname.startsWith("/storage/v1/object/sign/content-covers/")) {
+    // A signed link is asked for with POST, and the picture itself is then fetched with GET.
+    if (req.method === "GET") {
+      res.writeHead(200, { "Content-Type": "image/svg+xml" });
+      return res.end(COVER_SVG);
+    }
+    return json(200, { signedURL: `${url.pathname.slice("/storage/v1".length)}?token=mock` });
+  }
   if (url.pathname.startsWith("/rest/v1/")) {
     const table = url.pathname.split("/").pop();
     const single = String(req.headers.accept ?? "").includes("vnd.pgrst.object");
