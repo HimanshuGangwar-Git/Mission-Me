@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Button, EmptyBlock, Field, inputClass, useUndo } from "@/components/ui";
+import { Button, EmptyBlock, Field, inputClass, areaClass, useUndo } from "@/components/ui";
 import { FORMATS, FORMAT_LABELS, planMove, STAGE_LABELS, STAGES } from "@/lib/content/board";
 import { draftFromRow, IDEA_LIMITS, lengthHint, parseIdeaDraft, type IdeaDraft, type IdeaField } from "@/lib/content/ideas";
 import { liveOnly, stepsForIdea, tasksRemovedWith } from "@/lib/content/view";
@@ -35,7 +35,7 @@ export function IdeaEditor({ ctx, id }: { ctx: ContentContext; id: string }) {
 
 function BoardButton() {
   return (
-    <Link href="/life/content" className="tap inline-flex items-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+    <Link href="/life/content" className="tap inline-flex items-center rounded-xl bg-accent px-4 font-medium text-on-accent">
       Go to the board
     </Link>
   );
@@ -295,7 +295,7 @@ function TextBlock({
           {...p}
           rows={rows}
           maxLength={IDEA_LIMITS[field]}
-          className={`${inputClass} min-h-[44px] resize-y`}
+          className={`${areaClass} min-h-[44px] resize-y`}
           value={draft[field]}
           onChange={(e) => set(field, e.target.value)}
         />

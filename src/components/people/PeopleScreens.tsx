@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Button, EmptyBlock, ErrorBlock, Field, Loading, Sheet, inputClass, useUndo } from "@/components/ui";
+import { Screen } from "@/components/Screen";
+import { Button, EmptyBlock, ErrorBlock, Field, Loading, Sheet, inputClass, areaClass, useUndo } from "@/components/ui";
 import { useLoad } from "@/components/useLoad";
 import { loadPeople, loadPerson, logCatchUp, savePerson, updatePerson, type PersonInput } from "@/lib/db/people";
 import { describeError, explainError } from "@/lib/errors";
@@ -144,7 +145,7 @@ function PersonForm({ person, onSaved }: { person: PersonRow | null; onSaved: ()
         {(p) => <input {...p} inputMode="numeric" value={draft.catchUp} onChange={(e) => set("catchUp", e.target.value)} className={`${inputClass} tabular`} />}
       </Field>
       <Field label="Notes">
-        {(p) => <textarea {...p} rows={3} value={draft.notes} maxLength={PEOPLE_LIMITS.notes} onChange={(e) => set("notes", e.target.value)} className={inputClass} />}
+        {(p) => <textarea {...p} rows={3} value={draft.notes} maxLength={PEOPLE_LIMITS.notes} onChange={(e) => set("notes", e.target.value)} className={areaClass} />}
       </Field>
       {error && !["name", "birthday", "Catch up"].some((k) => error.includes(k)) ? (
         <p role="alert" className="text-sm text-danger">
@@ -186,22 +187,33 @@ export function PeopleList() {
 
   if (!on) {
     return (
-      <EmptyBlock
-        title="People is switched off"
-        text="Switch it on in Settings to use it."
-        action={
-          <Link href="/settings" className="font-semibold underline">
-            Open Settings
-          </Link>
-        }
-      />
+      <Screen title="People">
+        <EmptyBlock
+          title="People is switched off"
+          text="Switch it on in Settings to use it."
+          action={
+            <Link href="/settings" className="font-semibold underline">
+              Open Settings
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="People">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!people) return <Loading label="Loading people…" />;
+  if (!people)
+    return (
+      <Screen title="People">
+        <Loading label="Loading people…" />
+      </Screen>
+    );
 
   async function logToday(person: PersonRow) {
     setProblem(null);
@@ -219,16 +231,15 @@ export function PeopleList() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">People</h1>
-          <p className="text-[15px] text-muted">Birthdays and the people you want to keep in touch with.</p>
-        </div>
+    <Screen
+      title="People"
+      subtitle="Birthdays and the people you want to keep in touch with."
+      actions={
         <Button variant="primary" onClick={() => setSheet({ open: true, person: null })}>
           Add
         </Button>
-      </div>
+      }
+    >
 
       {problem ? (
         <p role="alert" className="text-sm text-danger">
@@ -340,7 +351,7 @@ export function PeopleList() {
       ) : null}
 
       <PersonSheet open={sheet.open} person={sheet.person} onClose={() => setSheet({ open: false, person: null })} />
-    </div>
+    </Screen>
   );
 }
 
@@ -353,20 +364,31 @@ export function PersonDetail({ id }: { id: string }) {
 
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="People">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!data) return <Loading label="Loading…" />;
+  if (!data)
+    return (
+      <Screen title="People">
+        <Loading label="Loading…" />
+      </Screen>
+    );
   if (!data.person) {
     return (
-      <EmptyBlock
-        title="This person is not here any more"
-        text="They may have been deleted. Everyone else is still on the list."
-        action={
-          <Link href="/life/people" className="font-semibold underline">
-            Back to People
-          </Link>
-        }
-      />
+      <Screen title="People">
+        <EmptyBlock
+          title="This person is not here any more"
+          text="They may have been deleted. Everyone else is still on the list."
+          action={
+            <Link href="/life/people" className="font-semibold underline">
+              Back to People
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   return <PersonDetailBody person={data.person} />;
@@ -447,16 +469,11 @@ function PersonDetailBody({ person }: { person: PersonRow }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/life/people" className="tap inline-flex items-center font-medium underline">
-        ← People
-      </Link>
-      <header className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-semibold">{person.name}</h1>
-        <p className="text-[15px] text-muted">
-          {[person.relationship, birthday ? `Birthday ${birthday}${person.birth_year ? ` ${person.birth_year}` : ""}` : null].filter(Boolean).join(" · ") || "No details yet"}
-        </p>
-      </header>
+    <Screen
+      title={person.name}
+      subtitle={[person.relationship, birthday ? `Birthday ${birthday}${person.birth_year ? ` ${person.birth_year}` : ""}` : null].filter(Boolean).join(" · ") || "No details yet"}
+      back={{ href: "/life/people", label: "People" }}
+    >
 
       {problem ? (
         <p role="alert" className="text-sm text-danger">
@@ -534,6 +551,6 @@ function PersonDetailBody({ person }: { person: PersonRow }) {
       </div>
 
       <PersonSheet open={editing} person={person} onClose={() => setEditing(false)} />
-    </div>
+    </Screen>
   );
 }

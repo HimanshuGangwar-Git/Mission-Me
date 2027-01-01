@@ -16,10 +16,10 @@ export type Step = {
 };
 
 /**
- * Tables that only the server writes. Migration 0003 lets the signed-in owner read them and nothing else,
+ * Tables that only the server writes. Migrations 0003 and 0008 let the signed-in owner read them and nothing else,
  * so the test adds and removes these rows with the service role, the same way the app does.
  */
-export const SERVER_WRITTEN = new Set(["ai_usage", "reminder_log"]);
+export const SERVER_WRITTEN = new Set(["ai_usage", "reminder_log", "reminder_sends"]);
 
 /** A client with the service role. Used only by Node test code; it never reaches the browser. */
 export function adminClient(): SupabaseClient {
@@ -79,6 +79,12 @@ export const PLAN: Step[] = [
   { table: "home_items", key: "home", row: (_i, _d, tag) => ({ kind: "chore", title: `${tag} chore` }) },
   { table: "shopping_items", row: (_i, _d, tag) => ({ name: `${tag} milk` }) },
   { table: "documents", row: (ids, _d, tag) => ({ title: `${tag} document`, home_item_id: ids.home }) },
+  // Calendar (migration 0007): an event, then one skipped occurrence of it.
+  { table: "calendar_events", key: "calendarEvent", row: (_i, date, tag) => ({ title: `${tag} event`, starts_at: `${date}T09:00:00.000Z`, ends_at: `${date}T10:00:00.000Z` }) },
+  { table: "calendar_exceptions", row: (ids, date) => ({ event_id: ids.calendarEvent, occurrence_start: `${date}T09:00:00.000Z`, kind: "skip" }) },
+  // Reminders (migration 0008): a reminder, then one send record for it, which the server writes.
+  { table: "reminders", key: "reminder", row: (_i, date, tag) => ({ text: `${tag} reminder`, due_at: `${date}T09:00:00.000Z` }) },
+  { table: "reminder_sends", row: (ids, date) => ({ reminder_id: ids.reminder, occurrence_key: `${date}T09:00:00.000Z` }) },
 ];
 
 export type Created = { table: string; id: string };

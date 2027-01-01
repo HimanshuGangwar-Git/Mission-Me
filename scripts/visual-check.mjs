@@ -1,4 +1,4 @@
-// Takes screenshots of every screen at 390px and 1440px, light and dark, against the mock Supabase.
+// Takes screenshots of every screen at 360, 390, 768 and 1440px, light and dark, against the mock Supabase.
 // Usage: node scripts/visual-check.mjs <outDir>
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -10,6 +10,11 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3100";
 const ROUTES = [
   "/",
   "/plan",
+  "/debrief",
+  "/calendar",
+  "/reminders",
+  "/notes",
+  "/clock",
   "/life",
   "/life/money",
   "/life/money/accounts",
@@ -48,7 +53,9 @@ const ROUTES = [
   "/login",
 ];
 const VIEWS = [
+  { name: "small", width: 360, height: 740 },
   { name: "phone", width: 390, height: 844 },
+  { name: "tablet", width: 768, height: 1024 },
   { name: "laptop", width: 1440, height: 900 },
 ];
 const THEMES = ["light", "dark"];
@@ -72,8 +79,8 @@ for (const view of VIEWS) {
       viewport: { width: view.width, height: view.height },
       colorScheme: theme,
       deviceScaleFactor: 1,
-      isMobile: view.name === "phone",
-      hasTouch: view.name === "phone",
+      isMobile: view.width < 600,
+      hasTouch: view.width < 600,
     });
     await context.addCookies([{ name: "sb-localhost-auth-token", value: cookieValue, domain: "localhost", path: "/" }]);
     for (const route of ROUTES) {

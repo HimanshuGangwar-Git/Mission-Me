@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Button, ErrorBlock, Loading, inputClass } from "@/components/ui";
+import { Screen } from "@/components/Screen";
+import { Icon } from "@/components/icons";
+import { ReviewDial, type ReviewDialBlock } from "@/components/today/ReviewDial";
+import { Button, ErrorBlock, Loading, inputClass, areaClass } from "@/components/ui";
+import { buildDayEntries, formatDayTitle } from "@/lib/dayBlocks";
 import { addDays } from "@/lib/time";
 import {
   completeTask,
@@ -20,15 +24,14 @@ import {
   type Db,
 } from "@/lib/db/data";
 import { computeDay, feedbackFor, type DayComputed, type DayData } from "@/lib/dayModel";
-import { buildConstellation } from "@/lib/sky";
 import { todayFor } from "@/lib/today";
-import type { FeedbackBlock, Star, TaskRow } from "@/lib/types";
+import type { FeedbackBlock, TaskRow } from "@/lib/types";
 import type { HistoryPoint } from "@/lib/feedback";
 
 type Step = "confirm" | "mood" | "energy" | "note" | "reveal";
 const STEPS: Step[] = ["confirm", "mood", "energy", "note", "reveal"];
 
-type Result = { score: number | null; status: DayComputed["score"]["status"]; feedback: FeedbackBlock; constellation: Star[]; computed: DayComputed };
+type Result = { score: number | null; status: DayComputed["score"]["status"]; feedback: FeedbackBlock; computed: DayComputed };
 
 export default function DebriefPage() {
   const app = useApp();
@@ -68,12 +71,34 @@ export default function DebriefPage() {
     setComputed(computeDay(d));
   };
 
-  if (error) return <ErrorBlock title="The debrief could not load" fix={`${error} Check your connection, then try again.`} onRetry={() => app.bumpData()} />;
-  if (!data || !computed) return <Loading label="Opening your debrief…" />;
+  if (error)
+    return (
+      <Screen title="Day review">
+        <ErrorBlock title="The debrief could not load" fix={`${error} Check your connection, then try again.`} onRetry={() => app.bumpData()} />
+      </Screen>
+    );
+  if (!data || !computed)
+    return (
+      <Screen title="Day review">
+        <Loading label="Opening your debrief…" />
+      </Screen>
+    );
 
   if (data.debrief && step !== "reveal") {
     return (
-      <Shell title="Already done today" onClose={() => router.push("/")}>
+      <Shell
+        title="Already done today"
+        subtitle={formatDayTitle(today)}
+        onClose={() => router.push("/")}
+        top={
+          <DayTop
+            tasks={[...computed.missions, ...computed.otherTasks]}
+            wakeTime={app.profile.wake_time}
+            sleepTime={app.profile.sleep_time}
+            centre={dayCentreText([...computed.missions, ...computed.otherTasks], null)}
+          />
+        }
+      >
         <p className="text-[16px]">Today&apos;s debrief is saved. Score: {data.debrief.score ?? "not enough data"}.</p>
         <Link href="/review" className="font-semibold underline">See it in Review</Link>
       </Shell>
@@ -115,10 +140,6 @@ export default function DebriefPage() {
       const day = computeDay(fresh, { debriefCompleted: true });
       const history = await historyPoints(app.db, app.userId, today);
       const feedback = feedbackFor(day, history);
-      const doneMissions = day.missions.filter((t) => t.status === "done").length;
-      const doneOthers = day.otherTasks.filter((t) => t.status === "done").length;
-      const doneHabits = day.dueHabits.filter((h) => fresh.habitLogs.some((l) => l.habit_id === h.id && l.log_date === today && l.done)).length;
-      const constellation = buildConstellation(today, doneMissions, doneHabits, doneOthers);
       const score = day.score.status === "scored" ? day.score.score : null;
 
       if (mood !== null) await setDailyHealth(app.db, app.userId, today, "mood", mood);
@@ -131,9 +152,8 @@ export default function DebriefPage() {
         score,
         score_breakdown: day.score.parts.map((p) => ({ key: p.key, label: p.label, included: p.included, points: p.points, detail: p.detail })),
         feedback,
-        constellation,
       });
-      setResult({ score, status: day.score.status, feedback, constellation, computed: day });
+      setResult({ score, status: day.score.status, feedback, computed: day });
       app.bumpData();
       setStep("reveal");
     } catch (e) {
@@ -146,7 +166,16 @@ export default function DebriefPage() {
   return (
     <Shell
       title={step === "reveal" ? "Your day" : "Debrief"}
+      subtitle={formatDayTitle(today)}
       onClose={() => router.push("/")}
+      top={
+        <DayTop
+          tasks={[...missions, ...others]}
+          wakeTime={app.profile.wake_time}
+          sleepTime={app.profile.sleep_time}
+          centre={dayCentreText([...missions, ...others], result)}
+        />
+      }
       progress={step === "reveal" ? 100 : ((idx + 1) / STEPS.length) * 100}
     >
       {step === "confirm" ? (
@@ -167,7 +196,7 @@ export default function DebriefPage() {
               return (
                 <li key={h.id}>
                   <label className="tap flex items-center gap-3 rounded-xl bg-surface px-4 py-3">
-                    <input type="checkbox" className="h-6 w-6 accent-[var(--marigold)]" checked={done} onChange={() => toggleHabit(h.id, done)} />
+                    <input type="checkbox" className="h-6 w-6 accent-[var(--accent)]" checked={done} onChange={() => toggleHabit(h.id, done)} />
                     <span>{h.name} <span className="text-sm text-muted">· Habit</span></span>
                   </label>
                 </li>
@@ -194,7 +223,7 @@ export default function DebriefPage() {
       {step === "note" ? (
         <div className="flex flex-col gap-3">
           <label htmlFor="note" className="font-display text-2xl font-semibold">Anything to note? <span className="text-[15px] font-normal text-muted">(optional)</span></label>
-          <textarea id="note" rows={4} className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
+          <textarea id="note" rows={4} className={areaClass} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
         </div>
       ) : null}
 
@@ -232,23 +261,79 @@ async function historyPoints(db: Db, userId: string, today: string): Promise<His
   return debriefs.map((d) => ({ date: d.debrief_date, score: d.score, restDay: false }));
 }
 
-function Shell({ title, onClose, progress, children }: { title: string; onClose: () => void; progress?: number; children: React.ReactNode }) {
+function Shell({
+  title,
+  subtitle,
+  onClose,
+  progress,
+  top,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  progress?: number;
+  top?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <main className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg px-5 pb-8 pt-[calc(env(safe-area-inset-top)+16px)]">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6">
-        <div className="flex items-center justify-between">
-          <h1 className="font-display text-2xl font-semibold">{title}</h1>
-          <button onClick={onClose} className="tap rounded-full px-3 text-muted" aria-label="Close debrief">✕</button>
+    <Screen
+      title={title}
+      subtitle={subtitle}
+      top={top}
+      actions={
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close debrief"
+          className="tap grid h-11 w-11 place-items-center rounded-full bg-top-quiet text-top-quiet-fg"
+        >
+          <Icon name="close" />
+        </button>
+      }
+    >
+      {progress !== undefined ? (
+        <div
+          className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
+          role="progressbar"
+          aria-valuenow={Math.round(progress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Debrief progress"
+        >
+          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${progress}%` }} />
         </div>
-        {progress !== undefined ? (
-          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Debrief progress">
-            <div className="h-full rounded-full bg-marigold transition-all" style={{ width: `${progress}%` }} />
-          </div>
-        ) : null}
-        {children}
-      </div>
-    </main>
+      ) : null}
+      {children}
+    </Screen>
   );
+}
+
+/** The day's dial: the plan as the outer ring, and what really happened as the inner ring. */
+function DayTop({
+  tasks,
+  wakeTime,
+  sleepTime,
+  centre,
+}: {
+  tasks: TaskRow[];
+  wakeTime: string | null;
+  sleepTime: string | null;
+  centre: { value: string; label: string };
+}) {
+  const entries = buildDayEntries({ tasks, wakeTime, sleepTime });
+  const plan: ReviewDialBlock[] = entries
+    .filter((e) => e.id !== "sleep")
+    .map((e) => ({ id: e.id, startHour: e.startHour, endHour: e.endHour, color: e.color }));
+  const doneIds = new Set(tasks.filter((t) => t.status === "done").map((t) => t.id));
+  return <ReviewDial plan={plan} doneIds={doneIds} centreValue={centre.value} centreLabel={centre.label} />;
+}
+
+/** The centre of the day dial: the score once it is known, otherwise how many of the day's tasks are done. */
+function dayCentreText(tasks: TaskRow[], result: Result | null): { value: string; label: string } {
+  if (result && result.score !== null) return { value: String(result.score), label: "score" };
+  if (tasks.length === 0) return { value: "—", label: "nothing planned" };
+  return { value: `${tasks.filter((t) => t.status === "done").length}/${tasks.length}`, label: "done" };
 }
 
 function TaskTick({ t, label, onToggle }: { t: TaskRow; label: string; onToggle: () => void }) {
@@ -256,7 +341,7 @@ function TaskTick({ t, label, onToggle }: { t: TaskRow; label: string; onToggle:
   return (
     <li>
       <label className="tap flex items-center gap-3 rounded-xl bg-surface px-4 py-3">
-        <input type="checkbox" className="h-6 w-6 accent-[var(--marigold)]" checked={done} onChange={onToggle} />
+        <input type="checkbox" className="h-6 w-6 accent-[var(--accent)]" checked={done} onChange={onToggle} />
         <span className={done ? "text-muted line-through" : ""}>{t.title} <span className="text-sm text-muted">· {label}</span></span>
       </label>
     </li>
@@ -273,7 +358,7 @@ function Scale({ label, value, onPick, labels }: { label: string; value: number 
           role="radio"
           aria-checked={value === v}
           onClick={() => onPick(v)}
-          className={`tap flex min-h-14 items-center justify-between rounded-2xl px-5 text-[17px] ${value === v ? "bg-marigold font-semibold text-on-marigold" : "bg-surface"}`}
+          className={`tap flex min-h-14 items-center justify-between rounded-2xl px-5 text-[17px] ${value === v ? "bg-accent font-semibold text-on-accent" : "bg-surface"}`}
         >
           <span>{labels[v - 1]}</span>
           <span className="tabular">{v}</span>
@@ -313,16 +398,6 @@ function Reveal({ result, onAddTomorrow }: { result: Result; onAddTomorrow: () =
         ) : (
           <p className="font-display tabular text-6xl font-semibold" aria-live="polite">{shown}<span className="text-2xl text-muted"> / 100</span></p>
         )}
-        <svg viewBox="0 0 300 120" className="mx-auto mt-4 w-full max-w-xs" role="img" aria-label="Your constellation for today">
-          {result.constellation.map((s, i, arr) =>
-            i < arr.length - 1 ? (
-              <line key={`l${i}`} x1={s.x * 300} y1={s.y * 120} x2={arr[i + 1]!.x * 300} y2={arr[i + 1]!.y * 120} stroke="var(--star)" strokeWidth={1.5} pathLength={1} className="line-draw" />
-            ) : null,
-          )}
-          {result.constellation.map((s, i) => (
-            <circle key={`s${i}`} cx={s.x * 300} cy={s.y * 120} r={s.size} fill="var(--star)" className="star-rise" style={{ animationDelay: `${i * 120}ms` }} />
-          ))}
-        </svg>
       </div>
 
       <section className="flex flex-col gap-3 text-[16px]">

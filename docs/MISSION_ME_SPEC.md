@@ -39,15 +39,17 @@ Regional settings: Indian rupees with Indian digit grouping (₹1,25,000), timez
 
 ## 3. Navigation
 
-Phone: bottom bar with 5 items. Laptop: the same items in a left sidebar.
+Replaces the earlier navigation (decision 83). Phone: a bottom bar with five items.
 
-1. **Today**: home screen
-2. **Plan**: calendar, tasks, projects, goals
-3. **+ (centre button)**: Quick Add
-4. **Life**: Money, Health, Work, Content, Habits, Journal, Learning, People, Home & Documents
-5. **Review**: scores, feedback, trends
+1. **Today**: the 24-hour dial (noon at the top, midnight at the bottom), then top three and the next reminder. The "Review" pill opens today's review.
+2. **Calendar**: month, week and day views.
+3. **+ (centre button)**: Add anything. One box saves a task, event, reminder, note, expense, work log, health entry, content idea or timer, and shows what will be saved before it is saved.
+4. **Notes**: two-column coloured notes, checklists and search.
+5. **All**: the Everything screen. One search box, then a tile for every built tool with live information (for example "4 left today"). I can reorder and hide tiles. Tools that are not built have no tile.
 
-Settings opens from my avatar. In Settings I can switch any Life module off, and it then disappears from the whole app and from the score.
+Laptop (1024px and wider): the bottom bar becomes a left sidebar listing every tool. Today shows three columns: the dial; today's agenda and top three; reminders and a quick note. The phone layout is never stretched.
+
+Settings opens from the gear icon in the top area. In Settings I can switch any Life module off, and it then disappears from the whole app, from All, from the sidebar and from the score. Life modules are Money, Health, Work, Content, Habits, Journal, Learning, People, and Home & Documents. Clock, Reminders and the month and year reviews are reached from All or the sidebar.
 
 ## 4. Screens and features (complete app)
 
@@ -158,27 +160,29 @@ Phase 1 uses well-written rules-based feedback. Phase 2 adds the Claude API:
 
 ## 6. Visual design
 
-The app must feel good enough that I want to open it. It must not look like an office dashboard or a generic template.
+Replaces the earlier visual design (decision 83). The Sky, the stars, the constellation and the marigold theme have been removed. The app must feel good enough that I want to open it. It must not look like an office dashboard or a generic template.
 
-**Main idea, "the Sky":** the top of the Today screen is a sky that follows the real time of day: soft dawn, clear midday, warm dusk, deep night with stars. My day path runs across it. Each completed mission lights a star. At the debrief, the day's stars join into a small constellation that is saved, so Review becomes a sky full of my days. The shape is generated from that day's date and results, so each one is unique and stays the same each time it is shown.
+**Layout:** every main screen has a coloured top area, with the most important thing shown large, and a white sheet below it with 28px top corners. Lists are plain rows. Tiles are used only on All and Notes. Laptop (1024px and wider) uses the sidebar and three columns on Today, never a stretched phone screen.
 
-**Colours:**
-- Light theme: background #F6F4EF, surface #FFFFFF, text #1B2036
-- Dark theme: background #10142A, surface #1A2040, text #EEF0FA
-- Main action: marigold #F5A524 with dark text
-- Life areas: Work #4C6FFF, Money #1F9D78, Health #E8586A, Content #9B5DE5, Personal #2A9FC4
-- Use area colours for small marks and charts, not large backgrounds. Always add an icon or label, never colour alone. Adjust shades where needed so text meets WCAG AA contrast.
+**Colours:** deep blue is the default palette.
+- Top area #17356B. Dial ring and quiet buttons #2B5196. Text on the top area #FFFFFF. Selected or main button on the top area #A9D6FF with text #10213F.
+- Sheet #FFFFFF. Text on the sheet #10213F. Secondary text #52607A.
+- Dial arcs: sleep #0B1D40, work #7CC4FF, health #FF8A78, content #C3B2FF, personal and money #7BE0C3.
+- Soft tiles on white: blue #D3E8FF, mint #CFF3E7, lavender #DDD4FF, coral #FFD9D1, grey-blue #E6EEFB.
+- Strong marks on white: blue #2F6BFF, green #0B7A66, red #D9482F, violet #6E56D9. Red text uses the darker #B3321B so it meets contrast.
+- Light sky and berry are defined in the stylesheet and switch on with a single attribute on the page, so the palette can change later in one place.
+- Dark mode keeps the top area. The sheet becomes a darker shade of the same blue and text is lightened. It is designed, not inverted.
+- Colour is never the only signal: every life area also has an icon or label. Text must meet WCAG AA contrast.
 
-**Type:** Bricolage Grotesque for headings and the score, Instrument Sans for everything else, tabular numbers for money and time. Body text at least 16px on phones.
+**Type:** Gabarito for titles and large numbers. Figtree for everything else. Tabular numbers for time and money. Nothing below 13px. Body text 16px.
 
-**Layout:** generous spacing, few borders, clear hierarchy. Avoid a wall of identical cards: missions large, habits compact, tiles small.
+**Shapes and icons:** buttons and inputs are fully rounded and 44–48px high. Simple line icons, never emoji. No gradients, drop shadows, glass effects or all-caps labels.
 
 **Interaction:**
-- Completing a mission: quick check animation, a star rises into the sky, light vibration where supported
-- Debrief: full-screen, one question at a time, ending with the score counting up and the constellation drawing itself
-- Undo for 5 seconds after every complete, move or delete
-- Update the screen immediately and save in the background
-- Animations under 300 ms except the debrief ending. Respect reduced-motion settings.
+- Movement only as a reply to something I do, and under 300 ms. Reduced-motion settings are respected.
+- Debrief: full-screen, one question at a time, ending with the score counting up.
+- Undo for 5 seconds after every complete, move or delete.
+- Update the screen immediately and save in the background.
 
 **Every screen needs:** a loading state, an error state that says how to fix the problem, and an empty state with one useful next action. Touch targets at least 44px. Full keyboard use on laptop.
 

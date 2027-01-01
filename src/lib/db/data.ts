@@ -17,7 +17,6 @@ import type {
   MoneyKind,
   ObligationRow,
   ProfileRow,
-  Star,
   TaskRow,
   WorkLogRow,
 } from "../types";
@@ -129,7 +128,7 @@ export async function loadTasks(db: Db, userId: string): Promise<TaskRow[]> {
   return unwrap(res as Result<TaskRow[]>);
 }
 
-/** Recent debriefs for Review (scores and constellations). */
+/** Recent debriefs for Review (scores and feedback). */
 export async function loadDebriefs(db: Db, userId: string, sinceDate: string): Promise<DebriefRow[]> {
   const res = await db
     .from("debriefs")
@@ -431,7 +430,6 @@ export async function saveDebrief(
     score: number | null;
     score_breakdown: DebriefRow["score_breakdown"];
     feedback: FeedbackBlock;
-    constellation: Star[];
   },
 ): Promise<void> {
   const res = await db

@@ -1,88 +1,174 @@
 @import "tailwindcss";
 
-/* Colour tokens. Light is the default; dark applies with data-theme="dark" (set from Settings or the system). */
+/*
+ * Colour and type system (docs/MISSION_ME_SPEC.md section 6).
+ * Every screen is a coloured "top" area with a white "sheet" below it.
+ * Deep blue is the default palette. Light sky and berry are defined below:
+ * set data-palette="sky" or data-palette="berry" on <html> to switch.
+ * Dark mode (data-theme="dark") keeps the palette's top area and designs a darker sheet.
+ * It is not an inverted light theme.
+ */
+
 :root {
-  --bg: #f6f4ef;
+  /* Deep blue palette (default) */
+  --top: #17356b; /* coloured top area */
+  --top-fg: #ffffff; /* text on the top area */
+  --top-sub: #c9daf7; /* secondary text on the top area */
+  --top-ring: #2b5196; /* dial ring and quiet buttons on the top area */
+  --top-quiet: #2b5196; /* quiet (unselected) button on the top area */
+  --top-quiet-fg: #ffffff;
+  --top-active: #a9d6ff; /* selected or main button on the top area */
+  --top-active-fg: #10213f;
+  --arc-sleep: #0b1d40;
+  --arc-work: #7cc4ff;
+  --arc-health: #ff8a78;
+  --arc-content: #c3b2ff;
+  --arc-money: #7be0c3; /* personal and money */
+
+  /* Page behind the app and the white sheet */
+  --sheet: #ffffff;
   --surface: #ffffff;
-  --surface-2: #efece4;
-  --fg: #1b2036;
-  --muted: #4f5570; /* 6.9:1 on bg */
-  --line: #dcd7cb;
-  --marigold: #f5a524;
-  --on-marigold: #1b2036;
-  --work: #3553d9;
-  --money: #15785b;
-  --health: #c93a4d;
-  --content: #7c3fd1;
-  --personal: #1d7fa0;
-  --sky-top: #cfe3f4;
-  --sky-bottom: #f6e7cf;
-  --star: #b8860b;
-  --focus: #3553d9;
-  --danger: #b42318;
+  --surface-2: #e6eefb; /* grey-blue: quiet buttons, chips, tiles */
+  --fg: #10213f; /* text on the sheet: 16:1 */
+  --muted: #52607a; /* secondary text on the sheet: 6.6:1 */
+  --line: #d6e0f0; /* dividers between plain rows */
+  --field: #7f93b5; /* input borders: 3.1:1 on white */
+  --accent: #10213f; /* main button on the sheet */
+  --on-accent: #ffffff;
+
+  /* Soft tiles on white */
+  --tile-blue: #d3e8ff;
+  --tile-mint: #cff3e7;
+  --tile-lavender: #ddd4ff;
+  --tile-coral: #ffd9d1;
+  --tile-grey: #e6eefb;
+
+  /* Strong marks on white: bars, dots, checkboxes. Red text uses --danger. */
+  --work: #2f6bff;
+  --money: #0b7a66;
+  --health: #d9482f;
+  --content: #6e56d9;
+  --danger: #b3321b; /* red text: 5.9:1 on white */
   --on-danger: #ffffff;
-  --ok: #15785b;
+  --ok: #0b7a66;
   --on-ok: #ffffff;
-  --on-personal: #ffffff;
+  --focus: #2f6bff;
 }
 
+/* Light sky palette */
+[data-palette="sky"] {
+  --top: #d9e8ff;
+  --top-fg: #10213f;
+  --top-sub: #35507a;
+  --top-ring: #bbd3fa;
+  --top-quiet: #ffffff;
+  --top-quiet-fg: #10213f;
+  --top-active: #2f6bff;
+  --top-active-fg: #ffffff;
+  --arc-sleep: #10213f;
+  --arc-work: #2f6bff;
+  --arc-health: #ff7461;
+  --arc-content: #8c74f0;
+  --arc-money: #16a085;
+}
+
+/* Berry palette */
+[data-palette="berry"] {
+  --top: #4a1942;
+  --top-fg: #ffffff;
+  --top-sub: #f0cde0;
+  --top-ring: #70336a;
+  --top-quiet: #70336a;
+  --top-quiet-fg: #ffffff;
+  --top-active: #ffb8cf;
+  --top-active-fg: #2a0b26;
+  --arc-sleep: #2a0b26;
+  --arc-work: #ff9dbe;
+  --arc-health: #ffc09a;
+  --arc-content: #cdb9ff;
+  --arc-money: #8fe3da;
+  --fg: #2a0b26;
+  --accent: #2a0b26;
+}
+
+/* Dark: the top area stays. The sheet is a darker shade of the same blue, and text is lightened. */
 [data-theme="dark"] {
-  --bg: #10142a;
-  --surface: #1a2040;
-  --surface-2: #232b52;
-  --fg: #eef0fa;
-  --muted: #b4bad6; /* 9:1 on bg */
-  --line: #343d66;
-  --marigold: #f5a524;
-  --on-marigold: #1b2036;
-  --work: #8fa6ff;
-  --money: #47c9a4;
-  --health: #ff8595;
-  --content: #c39bff;
-  --personal: #6fd0ee;
-  --sky-top: #0b1030;
-  --sky-bottom: #24204a;
-  --star: #ffd77a;
-  --focus: #8fa6ff;
-  --danger: #ff8a80;
-  --on-danger: #1b0f0d;
-  --ok: #47c9a4;
-  --on-ok: #062318;
-  --on-personal: #062230;
+  --sheet: #0d1f40;
+  --surface: #15294f;
+  --surface-2: #1b3361;
+  --fg: #eaf2ff; /* 14:1 on the sheet */
+  --muted: #a9b9d6; /* 7.8:1 on the sheet */
+  --line: #28426f;
+  --field: #6f86b0;
+  --accent: #a9d6ff;
+  --on-accent: #10213f;
+  --tile-blue: #173a6b;
+  --tile-mint: #13403a;
+  --tile-lavender: #2d2656;
+  --tile-coral: #4d2622;
+  --tile-grey: #1b2d4f;
+  --work: #7cb6ff;
+  --money: #5cd6b5;
+  --health: #ff8a78;
+  --content: #b3a1ff;
+  --danger: #ff9a86;
+  --on-danger: #2a0b06;
+  --ok: #5cd6b5;
+  --on-ok: #06241c;
+  --focus: #7cb6ff;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
+  --color-top: var(--top);
+  --color-top-fg: var(--top-fg);
+  --color-top-sub: var(--top-sub);
+  --color-top-ring: var(--top-ring);
+  --color-top-quiet: var(--top-quiet);
+  --color-top-quiet-fg: var(--top-quiet-fg);
+  --color-top-active: var(--top-active);
+  --color-top-active-fg: var(--top-active-fg);
+  --color-arc-sleep: var(--arc-sleep);
+  --color-arc-work: var(--arc-work);
+  --color-arc-health: var(--arc-health);
+  --color-arc-content: var(--arc-content);
+  --color-arc-money: var(--arc-money);
+  --color-sheet: var(--sheet);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-marigold: var(--marigold);
-  --color-on-marigold: var(--on-marigold);
+  --color-field: var(--field);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-tile-blue: var(--tile-blue);
+  --color-tile-mint: var(--tile-mint);
+  --color-tile-lavender: var(--tile-lavender);
+  --color-tile-coral: var(--tile-coral);
+  --color-tile-grey: var(--tile-grey);
   --color-work: var(--work);
   --color-money: var(--money);
   --color-health: var(--health);
   --color-content: var(--content);
-  --color-personal: var(--personal);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
   --color-ok: var(--ok);
   --color-on-ok: var(--on-ok);
-  --color-on-personal: var(--on-personal);
-  --font-display: var(--font-display-face), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-body-face), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-focus: var(--focus);
+  --font-display: var(--font-display-face), "Gabarito", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body-face), "Figtree", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
   color-scheme: light;
+  background: var(--top); /* shows on overscroll */
 }
 [data-theme="dark"] {
   color-scheme: dark;
 }
 
 body {
-  background: var(--bg);
+  background: var(--sheet);
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -104,27 +190,9 @@ body {
   outline-offset: 2px;
 }
 
-/* The Sky */
-.sky {
-  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
-  transition: background 600ms ease;
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(12px) scale(0.6); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes draw {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-.star-rise {
-  animation: rise 280ms ease-out both;
-}
-.line-draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw 1200ms ease-out 300ms forwards;
+/* Focus rings on the coloured top area use the top text colour, so they stay visible */
+.on-top :focus-visible {
+  outline-color: var(--top-fg);
 }
 
 /* Sheets ease in over 200 ms. The reduced-motion rule below turns this off. */

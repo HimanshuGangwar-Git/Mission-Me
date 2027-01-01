@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Button, Field, Sheet, inputClass, useUndo } from "@/components/ui";
+import { Button, Field, Sheet, inputClass, areaClass, useUndo } from "@/components/ui";
 import { createTask, repeatFromRow, softDeleteTask, updateTask } from "@/lib/db/data";
 import { describeRepeat, type RepeatRule } from "@/lib/repeat";
 import type { TaskRow } from "@/lib/types";
@@ -147,7 +147,7 @@ function TaskForm({
     });
   }
 
-  const chip = (active: boolean) => `tap rounded-full px-4 text-[15px] ${active ? "bg-fg font-semibold text-bg" : "bg-surface-2"}`;
+  const chip = (active: boolean) => `tap rounded-full px-4 text-[15px] ${active ? "bg-accent font-semibold text-on-accent" : "bg-surface-2"}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -224,7 +224,7 @@ function TaskForm({
       {repeat !== "none" ? <p className="text-sm text-muted">{describeRepeat(resolvedRepeat())}</p> : null}
 
       <Field label="Notes">
-        {(p) => <textarea {...p} rows={3} className={inputClass} value={notes} onChange={(e) => setNotes(e.target.value)} />}
+        {(p) => <textarea {...p} rows={3} className={areaClass} value={notes} onChange={(e) => setNotes(e.target.value)} />}
       </Field>
       {error && !error.includes("first") ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { Button, EmptyBlock, ErrorBlock, Loading, inputClass, useUndo } from "@/components/ui";
 import { useLoad } from "@/components/useLoad";
 import { addHealthEntry, newId, softDeleteHealth } from "@/lib/db/data";
@@ -62,22 +63,33 @@ export function HealthScreen() {
 
   if (!on) {
     return (
-      <EmptyBlock
-        title="Health is switched off"
-        text="Switch it on in Settings to use it."
-        action={
-          <Link href="/settings" className="font-semibold underline">
-            Open Settings
-          </Link>
-        }
-      />
+      <Screen title="Health">
+        <EmptyBlock
+          title="Health is switched off"
+          text="Switch it on in Settings to use it."
+          action={
+            <Link href="/settings" className="font-semibold underline">
+              Open Settings
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Health">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!data) return <Loading label="Loading health…" />;
+  if (!data)
+    return (
+      <Screen title="Health">
+        <Loading label="Loading health…" />
+      </Screen>
+    );
 
   const todayRows = data.rows.filter((r) => r.log_date === today);
   const valueOf = (rows: HealthLogRow[], kind: HealthLogRow["kind"]) => rows.find((r) => r.kind === kind)?.value ?? null;
@@ -92,8 +104,7 @@ export function HealthScreen() {
   const upcoming = upcomingAppointments(data.appointments, today, APP_TIMEZONE, 3);
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-semibold">Health</h1>
+    <Screen title="Health">
       <p className="text-[15px] text-muted">Manual entry for now. This is not medical advice. For any health worry, please talk to a doctor.</p>
 
       <SleepCard saved={sleep} targetMinutes={app.profile.sleep_target_minutes} today={today} />
@@ -106,7 +117,7 @@ export function HealthScreen() {
       <MedicinesCard today={today} medicines={data.medicines} doses={data.doses} />
       <AppointmentsCard upcoming={upcoming} today={today} />
       <TrendCard lines={trends} today={today} />
-    </div>
+    </Screen>
   );
 }
 
@@ -462,7 +473,7 @@ function ScaleRow({ label, value, labels, onPick }: { label: string; value: numb
             aria-checked={value === v}
             aria-label={`${v} of 5, ${labels[v - 1]}`}
             onClick={() => onPick(v)}
-            className={`tap grid h-11 flex-1 place-items-center rounded-xl text-[15px] ${value === v ? "bg-fg font-semibold text-bg" : "bg-surface-2"}`}
+            className={`tap grid h-11 flex-1 place-items-center rounded-xl text-[15px] ${value === v ? "bg-accent font-semibold text-on-accent" : "bg-surface-2"}`}
           >
             {v}
           </button>
@@ -504,7 +515,7 @@ function MedicinesCard({ today, medicines, doses }: { today: string; medicines: 
           {slots.map((s) => (
             <li key={`${s.medicineId}-${s.slot}`}>
               <label className="tap flex cursor-pointer items-center gap-3">
-                <input type="checkbox" checked={s.taken} onChange={(e) => toggle(s.medicineId, s.slot, e.target.checked)} className="h-5 w-5 accent-[var(--marigold)]" />
+                <input type="checkbox" checked={s.taken} onChange={(e) => toggle(s.medicineId, s.slot, e.target.checked)} className="h-5 w-5 accent-[var(--accent)]" />
                 <span>
                   <span className="font-semibold">{s.slot}</span> {s.name}
                   {s.dose ? <span className="text-muted"> · {s.dose}</span> : null}

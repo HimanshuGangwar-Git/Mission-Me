@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { TaskSheet } from "@/components/TaskSheet";
+import { Screen } from "@/components/Screen";
 import { Button, EmptyBlock, ErrorBlock, Loading, inputClass, useUndo } from "@/components/ui";
 import { completeTask, createTask, loadTasks, moveToTomorrow, repeatFromRow, reopenTask, softDeleteTask, updateTask } from "@/lib/db/data";
 import { describeRepeat } from "@/lib/repeat";
@@ -45,8 +46,18 @@ export default function PlanPage() {
   const sleep = parseTimeToMinutes(app.profile.sleep_time?.slice(0, 5) ?? "23:00") ?? 23 * 60;
   const freeMinutes = Math.max(0, sleep - wake);
 
-  if (error) return <ErrorBlock title="Tasks could not load" fix={`${error} Check your internet connection, then reload.`} onRetry={() => app.bumpData()} />;
-  if (tasks === null) return <Loading label="Loading plan…" />;
+  if (error)
+    return (
+      <Screen title="Plan">
+        <ErrorBlock title="Tasks could not load" fix={`${error} Check your internet connection, then reload.`} onRetry={() => app.bumpData()} />
+      </Screen>
+    );
+  if (tasks === null)
+    return (
+      <Screen title="Plan">
+        <Loading label="Loading plan…" />
+      </Screen>
+    );
 
   const reload = () => app.bumpData();
 
@@ -99,7 +110,7 @@ export default function PlanPage() {
         <input
           type="checkbox"
           aria-label={`Mark done: ${t.title}`}
-          className="tap mt-1 h-6 w-6 accent-[var(--marigold)]"
+          className="tap mt-1 h-6 w-6 accent-[var(--accent)]"
           checked={done}
           onChange={() => (done ? reopenTask(app.db, t.id).then(reload) : complete(t))}
         />
@@ -127,11 +138,18 @@ export default function PlanPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-semibold">Plan</h1>
-        <Button variant="primary" onClick={() => setSheet({ open: true, task: null, date: tab === "inbox" ? null : dayView })}>+ New task</Button>
-      </div>
+    <Screen
+      title="Plan"
+      actions={
+        <button
+          type="button"
+          onClick={() => setSheet({ open: true, task: null, date: tab === "inbox" ? null : dayView })}
+          className="tap inline-flex items-center rounded-full bg-top-active px-4 font-semibold text-top-active-fg"
+        >
+          + New task
+        </button>
+      }
+    >
 
       <div role="tablist" aria-label="Plan views" className="flex gap-2">
         {(["day", "inbox", "all"] as const).map((t) => (
@@ -140,7 +158,7 @@ export default function PlanPage() {
             role="tab"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`tap rounded-full px-4 text-[15px] ${tab === t ? "bg-fg font-semibold text-bg" : "bg-surface-2"}`}
+            className={`tap rounded-full px-4 text-[15px] ${tab === t ? "bg-accent font-semibold text-on-accent" : "bg-surface-2"}`}
           >
             {t === "day" ? "Day" : t === "inbox" ? `Inbox (${inbox.length})` : "All open"}
           </button>
@@ -207,6 +225,6 @@ export default function PlanPage() {
         onClose={() => setSheet({ open: false, task: null, date: today })}
         onSaved={reload}
       />
-    </div>
+    </Screen>
   );
 }

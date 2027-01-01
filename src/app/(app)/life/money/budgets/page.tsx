@@ -71,7 +71,7 @@ function CategoryBudget({
   }
 
   const barWidth = figures ? Math.min(figures.percent, 100) : 0;
-  const barColor = figures?.state === "warn100" ? "bg-danger" : figures?.state === "warn80" ? "bg-marigold" : "bg-money";
+  const barColor = figures?.state === "warn100" ? "bg-danger" : figures?.state === "warn80" ? "bg-accent" : "bg-money";
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-surface p-4">

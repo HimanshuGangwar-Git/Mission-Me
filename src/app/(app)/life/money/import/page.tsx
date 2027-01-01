@@ -201,7 +201,7 @@ function ImportWizard({ ctx }: { ctx: MoneyContext }) {
         title="Add an account first"
         text="Every imported row goes into one account, so the balance can be checked. Add the account this statement is for."
         action={
-          <Link href="/life/money/accounts" className="tap inline-flex items-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+          <Link href="/life/money/accounts" className="tap inline-flex items-center rounded-xl bg-accent px-4 font-medium text-on-accent">
             Add an account
           </Link>
         }
@@ -218,7 +218,7 @@ function ImportWizard({ ctx }: { ctx: MoneyContext }) {
     <div className="flex flex-col gap-5">
       <ol className="flex flex-wrap gap-2 text-[15px]" aria-label="Import steps">
         {(["file", "map", "preview", "done"] as const).map((s, i) => (
-          <li key={s} aria-current={step === s ? "step" : undefined} className={`rounded-full px-3 py-1 ${step === s ? "bg-fg text-bg" : "bg-surface-2"}`}>
+          <li key={s} aria-current={step === s ? "step" : undefined} className={`rounded-full px-3 py-1 ${step === s ? "bg-accent text-on-accent" : "bg-surface-2"}`}>
             {i + 1}. {s === "file" ? "Choose file" : s === "map" ? "Match columns" : s === "preview" ? "Check rows" : "Done"}
           </li>
         ))}
@@ -249,7 +249,7 @@ function ImportWizard({ ctx }: { ctx: MoneyContext }) {
             )}
           </Field>
           <div>
-            <label className="tap inline-flex cursor-pointer items-center justify-center rounded-xl bg-marigold px-4 font-medium text-on-marigold focus-within:ring-2 focus-within:ring-work">
+            <label className="tap inline-flex cursor-pointer items-center justify-center rounded-xl bg-accent px-4 font-medium text-on-accent focus-within:ring-2 focus-within:ring-work">
               {reading ? "Reading the file…" : "Choose a CSV file"}
               <input
                 type="file"
@@ -500,7 +500,7 @@ function ImportWizard({ ctx }: { ctx: MoneyContext }) {
             <li>{outcome.unreadable} could not be read.</li>
           </ul>
           <div className="flex flex-wrap gap-2">
-            <Link href="/life/money" className="tap inline-flex items-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+            <Link href="/life/money" className="tap inline-flex items-center rounded-xl bg-accent px-4 font-medium text-on-accent">
               See this month
             </Link>
             <Button variant="ghost" onClick={startOver}>

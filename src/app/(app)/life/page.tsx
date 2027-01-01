@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { EmptyBlock } from "@/components/ui";
 import { MODULES, isModuleOn } from "@/lib/today";
 
@@ -9,8 +10,7 @@ export default function LifePage() {
   const { profile } = useApp();
   const on = MODULES.filter((m) => isModuleOn(profile, m.key));
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="font-display text-3xl font-semibold">Life</h1>
+    <Screen title="All" subtitle="Every tool, and search">
       {on.length === 0 ? (
         <EmptyBlock
           title="All life modules are off"
@@ -30,6 +30,6 @@ export default function LifePage() {
         </ul>
       )}
       <p className="text-sm text-muted">Search everything from the search button at the top of the screen.</p>
-    </div>
+    </Screen>
   );
 }

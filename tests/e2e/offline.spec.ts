@@ -20,7 +20,7 @@ test.describe("offline Quick Add", () => {
 
     await context.setOffline(true);
     for (const item of items) {
-      await page.getByRole("button", { name: "Quick Add" }).first().click();
+      await page.getByRole("button", { name: "Add anything" }).first().click();
       await page.getByLabel("What happened, or what to do?").fill(item.line);
       await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
     }

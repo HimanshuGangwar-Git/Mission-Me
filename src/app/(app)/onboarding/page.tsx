@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { Button, Field, inputClass } from "@/components/ui";
 import { createHabit, updateProfile } from "@/lib/db/data";
 import { parseRupeesToPaise } from "@/lib/money";
@@ -92,16 +93,12 @@ export default function OnboardingPage() {
     if (!problem) setStep((s) => s + 1);
   };
 
+  const heading = step === 1 ? "Let's set up your day" : step === 2 ? "What do you want to track?" : step === 3 ? "Three starter habits" : "Money, if you want it";
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 pb-10 pt-[calc(env(safe-area-inset-top)+24px)]">
-      <div>
-        <p className="text-sm text-muted">Step {step} of 4</p>
-        <h1 className="font-display text-3xl font-semibold">
-          {step === 1 ? "Let's set up your day" : step === 2 ? "What do you want to track?" : step === 3 ? "Three starter habits" : "Money, if you want it"}
-        </h1>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2" aria-hidden>
-          <div className="h-full rounded-full bg-marigold transition-all" style={{ width: `${(step / 4) * 100}%` }} />
-        </div>
+    <Screen title={heading} subtitle={`Step ${step} of 4`}>
+      <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2" aria-hidden>
+        <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(step / 4) * 100}%` }} />
       </div>
 
       {error ? <p role="alert" className="rounded-xl bg-surface-2 p-3 text-danger">{error}</p> : null}
@@ -132,7 +129,7 @@ export default function OnboardingPage() {
             <legend className="mb-2 text-[15px] font-medium">Life areas</legend>
             {LIFE_AREAS.map((a) => (
               <label key={a} className="tap flex items-center gap-3 rounded-xl bg-surface px-4 py-2">
-                <input type="checkbox" className="h-5 w-5 accent-[var(--marigold)]" checked={areas.includes(a)} onChange={() => setAreas((v) => toggle(v, a))} />
+                <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={areas.includes(a)} onChange={() => setAreas((v) => toggle(v, a))} />
                 {a}
               </label>
             ))}
@@ -141,7 +138,7 @@ export default function OnboardingPage() {
             <legend className="mb-2 text-[15px] font-medium">Modules</legend>
             {MODULE_OPTIONS.map((m) => (
               <label key={m.key} className="tap flex items-center gap-3 rounded-xl bg-surface px-4 py-2">
-                <input type="checkbox" className="h-5 w-5 accent-[var(--marigold)]" checked={modulesOn.includes(m.key)} onChange={() => setModulesOn((v) => toggle(v, m.key))} />
+                <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={modulesOn.includes(m.key)} onChange={() => setModulesOn((v) => toggle(v, m.key))} />
                 {m.label}
               </label>
             ))}
@@ -202,6 +199,6 @@ export default function OnboardingPage() {
           </Button>
         ) : null}
       </div>
-    </main>
+    </Screen>
   );
 }

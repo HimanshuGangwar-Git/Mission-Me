@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Button, EmptyBlock, ErrorBlock, Field, Loading, Sheet, inputClass, useUndo } from "@/components/ui";
+import { Screen } from "@/components/Screen";
+import { Button, EmptyBlock, ErrorBlock, Field, Loading, Sheet, inputClass, areaClass, useUndo } from "@/components/ui";
 import { useLoad } from "@/components/useLoad";
 import {
   loadAppointments,
@@ -100,7 +101,7 @@ function MedicineForm({ medicine, onDone }: { medicine: HealthMedicineRow | null
         {(p) => <input {...p} value={draft.times} onChange={(e) => set("times", e.target.value)} placeholder="08:00, 20:00" className={`${inputClass} tabular`} />}
       </Field>
       <Field label="Notes">
-        {(p) => <textarea {...p} rows={2} value={draft.notes} maxLength={500} onChange={(e) => set("notes", e.target.value)} className={inputClass} />}
+        {(p) => <textarea {...p} rows={2} value={draft.notes} maxLength={500} onChange={(e) => set("notes", e.target.value)} className={areaClass} />}
       </Field>
       {error && !error.includes("name") && !error.includes("time") ? (
         <p role="alert" className="text-sm text-danger">
@@ -123,12 +124,26 @@ export function MedicinesScreen() {
   const [sheet, setSheet] = useState<{ open: boolean; medicine: HealthMedicineRow | null }>({ open: false, medicine: null });
   const [problem, setProblem] = useState<string | null>(null);
 
-  if (!on) return <OffNotice what="Health" />;
+  if (!on)
+    return (
+      <Screen title="Medicines">
+        <OffNotice what="Health" />
+      </Screen>
+    );
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Medicines">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!data) return <Loading label="Loading medicines…" />;
+  if (!data)
+    return (
+      <Screen title="Medicines">
+        <Loading label="Loading medicines…" />
+      </Screen>
+    );
 
   const active = data.filter((m) => !m.archived);
   const archived = data.filter((m) => m.archived);
@@ -148,19 +163,16 @@ export function MedicinesScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/life/health" className="tap inline-flex items-center font-medium underline">
-        ← Health
-      </Link>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">Medicines</h1>
-          <p className="text-[15px] text-muted">Reminders are not sent yet. Tick each dose on the Health page when you take it.</p>
-        </div>
+    <Screen
+      title="Medicines"
+      subtitle="Reminders are not sent yet. Tick each dose on the Health page when you take it."
+      back={{ href: "/life/health", label: "Health" }}
+      actions={
         <Button variant="primary" onClick={() => setSheet({ open: true, medicine: null })}>
           Add
         </Button>
-      </div>
+      }
+    >
       <p className="text-sm text-muted">This app does not give medical advice. Follow your doctor&apos;s or pharmacist&apos;s instructions.</p>
 
       {problem ? (
@@ -224,7 +236,7 @@ export function MedicinesScreen() {
       <Sheet open={sheet.open} onClose={() => setSheet({ open: false, medicine: null })} title={sheet.medicine ? "Edit medicine" : "Add a medicine"}>
         {sheet.open ? <MedicineForm key={sheet.medicine?.id ?? "new"} medicine={sheet.medicine} onDone={() => setSheet({ open: false, medicine: null })} /> : null}
       </Sheet>
-    </div>
+    </Screen>
   );
 }
 
@@ -300,7 +312,7 @@ function AppointmentForm({ appointment, today, onDone }: { appointment: HealthAp
         {(p) => <input {...p} value={draft.place} maxLength={PLACE_MAX} onChange={(e) => set("place", e.target.value)} className={inputClass} />}
       </Field>
       <Field label="Notes">
-        {(p) => <textarea {...p} rows={2} value={draft.notes} maxLength={NOTES_MAX} onChange={(e) => set("notes", e.target.value)} className={inputClass} />}
+        {(p) => <textarea {...p} rows={2} value={draft.notes} maxLength={NOTES_MAX} onChange={(e) => set("notes", e.target.value)} className={areaClass} />}
       </Field>
       {error && !["Name", "date", "time"].some((k) => error.includes(k)) ? (
         <p role="alert" className="text-sm text-danger">
@@ -339,12 +351,26 @@ export function AppointmentsScreen() {
     };
   }, [data, today]);
 
-  if (!on) return <OffNotice what="Health" />;
+  if (!on)
+    return (
+      <Screen title="Appointments">
+        <OffNotice what="Health" />
+      </Screen>
+    );
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Appointments">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!data) return <Loading label="Loading appointments…" />;
+  if (!data)
+    return (
+      <Screen title="Appointments">
+        <Loading label="Loading appointments…" />
+      </Screen>
+    );
 
   async function toggleDone(a: HealthAppointmentRow) {
     setProblem(null);
@@ -398,19 +424,16 @@ export function AppointmentsScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/life/health" className="tap inline-flex items-center font-medium underline">
-        ← Health
-      </Link>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">Appointments</h1>
-          <p className="text-[15px] text-muted">Doctor, dentist, tests and check-ups. Times are in India time.</p>
-        </div>
+    <Screen
+      title="Appointments"
+      subtitle="Doctor, dentist, tests and check-ups. Times are in India time."
+      back={{ href: "/life/health", label: "Health" }}
+      actions={
         <Button variant="primary" onClick={() => setSheet({ open: true, appointment: null })}>
           Add
         </Button>
-      </div>
+      }
+    >
 
       {problem ? (
         <p role="alert" className="text-sm text-danger">
@@ -453,6 +476,6 @@ export function AppointmentsScreen() {
           <AppointmentForm key={sheet.appointment?.id ?? "new"} appointment={sheet.appointment} today={today} onDone={() => setSheet({ open: false, appointment: null })} />
         ) : null}
       </Sheet>
-    </div>
+    </Screen>
   );
 }

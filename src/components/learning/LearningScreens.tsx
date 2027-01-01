@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Button, EmptyBlock, ErrorBlock, Field, Loading, ProgressBar, Sheet, inputClass, useUndo } from "@/components/ui";
+import { Screen } from "@/components/Screen";
+import { Button, EmptyBlock, ErrorBlock, Field, Loading, ProgressBar, Sheet, inputClass, areaClass, useUndo } from "@/components/ui";
 import { useLoad } from "@/components/useLoad";
 import { addLearningNote, loadLearning, loadLearningItem, loadLearningNotes, saveLearningItem, setLearningNoteDeleted, updateLearningItem, type LearningInput } from "@/lib/db/learning";
 import { describeError, explainError } from "@/lib/errors";
@@ -213,22 +214,33 @@ export function LearningList() {
 
   if (!on) {
     return (
-      <EmptyBlock
-        title="Learning is switched off"
-        text="Switch it on in Settings to use it."
-        action={
-          <Link href="/settings" className="font-semibold underline">
-            Open Settings
-          </Link>
-        }
-      />
+      <Screen title="Learning">
+        <EmptyBlock
+          title="Learning is switched off"
+          text="Switch it on in Settings to use it."
+          action={
+            <Link href="/settings" className="font-semibold underline">
+              Open Settings
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Learning">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!items || !groups || !counts) return <Loading label="Loading learning…" />;
+  if (!items || !groups || !counts)
+    return (
+      <Screen title="Learning">
+        <Loading label="Loading learning…" />
+      </Screen>
+    );
 
   async function addProgress(item: LearningItemRow, amount: number) {
     setProblem(null);
@@ -266,18 +278,15 @@ export function LearningList() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold">Learning</h1>
-          <p className="text-[15px] text-muted">
-            {counts.inProgress} in progress · {counts.done} finished · {counts.total} in all
-          </p>
-        </div>
+    <Screen
+      title="Learning"
+      subtitle={`${counts.inProgress} in progress · ${counts.done} finished · ${counts.total} in all`}
+      actions={
         <Button variant="primary" onClick={() => setSheet({ open: true, item: null })}>
           Add
         </Button>
-      </div>
+      }
+    >
 
       {problem ? (
         <p role="alert" className="text-sm text-danger">
@@ -335,7 +344,7 @@ export function LearningList() {
       ) : null}
 
       <LearningSheet open={sheet.open} item={sheet.item} onClose={() => setSheet({ open: false, item: null })} />
-    </div>
+    </Screen>
   );
 }
 
@@ -396,20 +405,31 @@ export function LearningDetail({ id }: { id: string }) {
 
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Learning">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!data) return <Loading label="Loading…" />;
+  if (!data)
+    return (
+      <Screen title="Learning">
+        <Loading label="Loading…" />
+      </Screen>
+    );
   if (!data.item) {
     return (
-      <EmptyBlock
-        title="This item is not here any more"
-        text="It may have been deleted. Your other learning is still on the list."
-        action={
-          <Link href="/life/learning" className="font-semibold underline">
-            Back to Learning
-          </Link>
-        }
-      />
+      <Screen title="Learning">
+        <EmptyBlock
+          title="This item is not here any more"
+          text="It may have been deleted. Your other learning is still on the list."
+          action={
+            <Link href="/life/learning" className="font-semibold underline">
+              Back to Learning
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   return <LearningDetailBody item={data.item} notes={data.notes} />;
@@ -510,17 +530,11 @@ function LearningDetailBody({ item, notes }: { item: LearningItemRow; notes: Lea
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/life/learning" className="tap inline-flex items-center font-medium underline">
-        ← Learning
-      </Link>
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-semibold">{item.title}</h1>
-        <p className="text-[15px] text-muted">
-          {KIND_LABEL[item.kind]}
-          {item.provider ? ` · ${item.provider}` : ""} · {STATUS_LABEL[item.status]}
-        </p>
-      </header>
+    <Screen
+      title={item.title}
+      subtitle={`${KIND_LABEL[item.kind]}${item.provider ? ` · ${item.provider}` : ""} · ${STATUS_LABEL[item.status]}`}
+      back={{ href: "/life/learning", label: "Learning" }}
+    >
 
       {problem ? (
         <p role="alert" className="text-sm text-danger">
@@ -596,7 +610,7 @@ function LearningDetailBody({ item, notes }: { item: LearningItemRow; notes: Lea
             value={noteDraft}
             onChange={(e) => setNoteDraft(e.target.value)}
             placeholder="What stuck with you? One idea, one question, one next step."
-            className={inputClass}
+            className={areaClass}
           />
           <div>
             <Button variant="primary" onClick={addNote}>
@@ -630,6 +644,6 @@ function LearningDetailBody({ item, notes }: { item: LearningItemRow; notes: Lea
       </div>
 
       <LearningSheet open={editing} item={item} onClose={() => setEditing(false)} />
-    </div>
+    </Screen>
   );
 }

@@ -28,7 +28,7 @@ test.describe("daily loop: missions, expense, debrief, review", () => {
     await expect(page.getByText("3 of 3 missions done")).toBeVisible();
 
     // Quick Add: one typed line becomes an expense.
-    await page.getByRole("button", { name: "Quick Add" }).first().click();
+    await page.getByRole("button", { name: "Add anything" }).first().click();
     await page.getByLabel("What happened, or what to do?").fill("lunch 250 upi");
     await expect(page.getByRole("button", { name: "Expense" })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "Save", exact: true }).click();

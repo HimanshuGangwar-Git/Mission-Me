@@ -39,12 +39,15 @@ export const EXPORT_TABLES = [
   "home_items",
   "shopping_items",
   "documents",
+  "calendar_events",
+  "calendar_exceptions",
+  "reminders",
 ] as const;
 
 // Tables that belong to the user but hold app plumbing, not their content. They are left out of the export:
-// push subscriptions hold device keys, and the other two are an internal usage counter and a reminder record.
+// push subscriptions hold device keys, and the others are an internal usage counter and two server-written send records for reminders.
 // Account deletion still removes them. A test fails if a new user table is in neither list.
-export const INTERNAL_TABLES = ["ai_usage", "push_subscriptions", "reminder_log"] as const;
+export const INTERNAL_TABLES = ["ai_usage", "push_subscriptions", "reminder_log", "reminder_sends"] as const;
 
 type ExportTable = (typeof EXPORT_TABLES)[number];
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { Button, EmptyBlock, ErrorBlock, Field, Loading, inputClass, useUndo } from "@/components/ui";
 import { useLoad } from "@/components/useLoad";
 import { readParam, useMounted } from "@/components/useClientValue";
@@ -85,22 +86,33 @@ export function JournalScreen() {
 
   if (!on) {
     return (
-      <EmptyBlock
-        title="Journal is switched off"
-        text="Switch it on in Settings to use it."
-        action={
-          <Link href="/settings" className="font-semibold underline">
-            Open Settings
-          </Link>
-        }
-      />
+      <Screen title="Journal">
+        <EmptyBlock
+          title="Journal is switched off"
+          text="Switch it on in Settings to use it."
+          action={
+            <Link href="/settings" className="font-semibold underline">
+              Open Settings
+            </Link>
+          }
+        />
+      </Screen>
     );
   }
   if (error) {
     const explained = explainError(error);
-    return <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />;
+    return (
+      <Screen title="Journal">
+        <ErrorBlock title={explained.title} fix={explained.fix} onRetry={reload} />
+      </Screen>
+    );
   }
-  if (!entries || !date) return <Loading label="Loading your journal…" />;
+  if (!entries || !date)
+    return (
+      <Screen title="Journal">
+        <Loading label="Loading your journal…" />
+      </Screen>
+    );
 
   function changeDay(next: string) {
     if (next === date) return;
@@ -194,8 +206,7 @@ export function JournalScreen() {
   const isToday = date === today;
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-semibold">Journal</h1>
+    <Screen title="Journal">
 
       <section aria-labelledby="entry-h" className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
         <div className="flex flex-wrap items-center gap-2">
@@ -412,6 +423,6 @@ export function JournalScreen() {
           </>
         )}
       </section>
-    </div>
+    </Screen>
   );
 }

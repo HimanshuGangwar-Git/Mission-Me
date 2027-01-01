@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { Screen } from "@/components/Screen";
 import { Button, EmptyBlock, ErrorBlock, Loading, inputClass, useUndo } from "@/components/ui";
 import { archiveHabit, createHabit, loadDayData } from "@/lib/db/data";
 import { dailyStreak } from "@/lib/habits";
@@ -31,10 +32,24 @@ export default function HabitsPage() {
   }, [app.db, app.userId, app.profile, app.dataVersion]);
 
   if (!isModuleOn(app.profile, "habits")) {
-    return <EmptyBlock title="Habits are switched off" text="Switch them on in Settings to use them." action={<Link href="/settings" className="font-semibold underline">Open Settings</Link>} />;
+    return (
+      <Screen title="Habits">
+        <EmptyBlock title="Habits are switched off" text="Switch them on in Settings to use them." action={<Link href="/settings" className="font-semibold underline">Open Settings</Link>} />
+      </Screen>
+    );
   }
-  if (error) return <ErrorBlock title="Habits could not load" fix={`${error} Check your connection and try again.`} onRetry={() => app.bumpData()} />;
-  if (!data) return <Loading label="Loading habits…" />;
+  if (error)
+    return (
+      <Screen title="Habits">
+        <ErrorBlock title="Habits could not load" fix={`${error} Check your connection and try again.`} onRetry={() => app.bumpData()} />
+      </Screen>
+    );
+  if (!data)
+    return (
+      <Screen title="Habits">
+        <Loading label="Loading habits…" />
+      </Screen>
+    );
 
   async function add() {
     setFormError(null);
@@ -52,9 +67,7 @@ export default function HabitsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="font-display text-3xl font-semibold">Habits</h1>
-
+    <Screen title="Habits" subtitle="One small thing, every day">
       <section aria-labelledby="new-h" className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
         <h2 id="new-h" className="font-display text-xl font-semibold">Add a habit</h2>
         <label htmlFor="habit-name" className="sr-only">Habit name</label>
@@ -94,6 +107,6 @@ export default function HabitsPage() {
           </ul>
         )}
       </section>
-    </div>
+    </Screen>
   );
 }

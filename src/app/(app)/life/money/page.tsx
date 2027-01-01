@@ -79,7 +79,7 @@ function UnassignedNotice({ ctx, ids }: { ctx: MoneyContext; ids: string[] }) {
         income of {ctx.fmt(ctx.view.unassigned.incomePaise)} are waiting for an account.
       </p>
       {choices.length === 0 ? (
-        <Link href="/life/money/accounts" className="tap inline-flex w-fit items-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+        <Link href="/life/money/accounts" className="tap inline-flex w-fit items-center rounded-xl bg-accent px-4 font-medium text-on-accent">
           Add an account first
         </Link>
       ) : (
@@ -236,7 +236,7 @@ function Overview({ ctx }: { ctx: MoneyContext }) {
           {billLines.length === 0 ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-[15px] text-muted">No bills are due this month.</p>
-              <Link href="/life/money/bills" className="tap inline-flex items-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+              <Link href="/life/money/bills" className="tap inline-flex items-center rounded-xl bg-accent px-4 font-medium text-on-accent">
                 Add a bill
               </Link>
             </div>
@@ -272,7 +272,7 @@ function Overview({ ctx }: { ctx: MoneyContext }) {
           {view.budgets.length === 0 ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-[15px] text-muted">No budgets yet. A budget warns you at 80% and at 100% of a category.</p>
-              <Link href="/life/money/budgets" className="tap inline-flex items-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+              <Link href="/life/money/budgets" className="tap inline-flex items-center rounded-xl bg-accent px-4 font-medium text-on-accent">
                 Set a budget
               </Link>
             </div>
@@ -304,7 +304,7 @@ function Overview({ ctx }: { ctx: MoneyContext }) {
           {activeAccounts.length === 0 ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-[15px] text-muted">No accounts yet. Add one to see its balance here.</p>
-              <Link href="/life/money/accounts" className="tap inline-flex items-center rounded-xl bg-marigold px-4 font-medium text-on-marigold">
+              <Link href="/life/money/accounts" className="tap inline-flex items-center rounded-xl bg-accent px-4 font-medium text-on-accent">
                 Add an account
               </Link>
             </div>

@@ -12,7 +12,7 @@ async function clientFor(email: string, password: string): Promise<SupabaseClien
 }
 
 const NEEDS_SERVICE_ROLE =
-  "Needs SUPABASE_SERVICE_ROLE_KEY in .env.local: the test adds the rows the server writes (ai_usage, reminder_log) with it.";
+  "Needs SUPABASE_SERVICE_ROLE_KEY in .env.local: the test adds the rows the server writes (ai_usage, reminder_log, reminder_sends) with it.";
 
 test.describe("row level security: a second user cannot see or change the first user's data", () => {
   test.skip(!hasTwoUsers, SKIP_REASON);

@@ -24,7 +24,7 @@ export function ContentNav() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={`tap inline-flex items-center whitespace-nowrap rounded-full px-4 text-[15px] ${
-                  active ? "bg-fg text-bg" : "bg-surface-2 text-fg"
+                  active ? "bg-accent text-on-accent" : "bg-surface-2 text-fg"
                 }`}
               >
                 {tab.label}

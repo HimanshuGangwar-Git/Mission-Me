@@ -218,11 +218,9 @@ export type DebriefRow = {
   score: number | null;
   score_breakdown: Array<{ key: string; label: string; included: boolean; points: number; detail: string }>;
   feedback: FeedbackBlock | Record<string, never>;
-  constellation: Star[];
+  // The debriefs table still has a constellation column from Phase 1. The app no longer reads or writes it.
   completed_at: string;
 };
-
-export type Star = { x: number; y: number; size: number };
 
 export type FeedbackBlock = {
   summary: string;
@@ -250,6 +248,8 @@ export type ProfileRow = {
   movement_target_minutes: number;
   theme: "system" | "light" | "dark";
   onboarded_at: string | null;
+  /** Calendar: show the public holiday layer (migration 0007). */
+  show_holidays: boolean;
 };
 
 // ---------- Content (Phase 4) ----------
@@ -502,6 +502,48 @@ export type DocumentRow = {
   file_type: string;
   file_size: number | null;
   home_item_id: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+// ---------- Calendar (migration 0007) ----------
+
+/** The repeat rule as stored in calendar_events.repeat. Weekdays: 0 = Monday ... 6 = Sunday. */
+export type CalendarRepeatJson = { kind: "daily" | "weekly" | "monthly" | "yearly"; interval: number; weekdays?: number[] };
+
+export type CalendarEventRow = {
+  id: string;
+  user_id: string;
+  title: string;
+  /** UTC. For an all-day event, local midnight of its first day. */
+  starts_at: string;
+  /** UTC, or null. For an all-day event, local midnight after its last day (exclusive). */
+  ends_at: string | null;
+  all_day: boolean;
+  place: string;
+  notes: string;
+  life_area: string | null;
+  repeat: CalendarRepeatJson | null;
+  /** The last instant a repeating event may start, or null for no end. */
+  repeat_until: string | null;
+  /** Minutes before the start when the reminder fires, or null for none. */
+  reminder_minutes: number | null;
+  ics_uid: string | null;
+  series_id: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CalendarExceptionRow = {
+  id: string;
+  user_id: string;
+  event_id: string;
+  /** UTC start of the occurrence this row changes. */
+  occurrence_start: string;
+  kind: "skip" | "override";
+  override: Record<string, unknown> | null;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;

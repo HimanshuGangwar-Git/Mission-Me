@@ -176,7 +176,7 @@ function QuickAddForm() {
                 type="button"
                 aria-pressed={type === t.type}
                 onClick={() => setOverrides((o) => ({ ...o, type: t.type }))}
-                className={`tap rounded-full px-4 text-[15px] ${type === t.type ? "bg-fg font-semibold text-bg" : "bg-surface-2"}`}
+                className={`tap rounded-full px-4 text-[15px] ${type === t.type ? "bg-accent font-semibold text-on-accent" : "bg-surface-2"}`}
               >
                 {t.label}
               </button>

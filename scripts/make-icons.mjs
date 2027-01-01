@@ -1,4 +1,5 @@
-// Generates the PWA icons (PNG) with no extra packages: navy background, marigold disc, one star.
+// Generates the PWA icons (PNG) with no extra packages: deep blue background, a 24-hour dial ring with a lit
+// morning arc, and a white hand. Colours match the redesign's deep blue palette (docs/MISSION_ME_SPEC.md section 6).
 import { deflateSync } from "node:zlib";
 import { writeFileSync, mkdirSync } from "node:fs";
 
@@ -22,20 +23,25 @@ const chunk = (type, data) => {
 };
 
 function png(size) {
-  const bg = [16, 20, 42];
-  const sun = [245, 165, 36];
-  const star = [255, 246, 220];
-  const cx = size / 2, cy = size / 2, r = size * 0.34;
+  const bg = [23, 53, 107]; // #17356B, the top area
+  const ring = [43, 81, 150]; // #2B5196, the dial ring
+  const lit = [169, 214, 255]; // #A9D6FF, the lit arc from noon to 6 pm (the top-right quarter of the ring)
+  const hand = [255, 255, 255];
+  const cx = size / 2, cy = size / 2;
+  const rOuter = size * 0.38, rInner = size * 0.27;
   const rows = [];
   for (let y = 0; y < size; y++) {
     const row = Buffer.alloc(1 + size * 3);
     row[0] = 0;
     for (let x = 0; x < size; x++) {
       let c = bg;
-      const d = Math.hypot(x - cx, y - cy);
-      if (d < r) c = sun;
-      const sx = x - cx, sy = y - cy;
-      if (Math.hypot(sx, sy) < size * 0.12 && d < r) c = star;
+      const dx = x - cx, dy = y - cy;
+      const d = Math.hypot(dx, dy);
+      // Angle clockwise from the top, so noon is at the top as in the app's dial.
+      const angle = Math.atan2(dx, -dy);
+      if (d <= rOuter && d >= rInner) c = angle >= 0 && angle <= Math.PI / 2 ? lit : ring;
+      if (Math.abs(dx) <= size * 0.03 && dy <= 0 && dy >= -rOuter * 0.8) c = hand;
+      if (d <= size * 0.05) c = hand;
       row.set(c, 1 + x * 3);
     }
     rows.push(row);

@@ -1,5 +1,5 @@
 // Small deterministic random generator. The same seed always gives the same sequence,
-// so a day's constellation looks identical every time it is shown.
+// so tests that use generated numbers get the same numbers every run.
 
 export function hashString(input: string): number {
   let h = 2166136261;
