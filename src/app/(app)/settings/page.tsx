@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { Button, Field, inputClass } from "@/components/ui";
@@ -30,7 +31,6 @@ export default function SettingsPage() {
   const [modules, setModules] = useState<string[]>(MODULES.map((m) => m.key).filter((k) => !p.disabled_modules.includes(k)));
   const [income, setIncome] = useState(p.monthly_income_paise !== null ? String(p.monthly_income_paise / 100) : "");
   const [savings, setSavings] = useState(String(p.savings_target_paise / 100));
-  const [bills, setBills] = useState(String(p.fixed_bills_paise / 100));
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
@@ -52,8 +52,7 @@ export default function SettingsPage() {
     if (!Number.isInteger(moveN) || moveN < 0 || moveN > 600) return setError("Movement target: whole minutes, up to 600.");
     const inc = income.trim() ? parseRupeesToPaise(income) : null;
     const sav = savings.trim() ? parseRupeesToPaise(savings) : 0;
-    const bil = bills.trim() ? parseRupeesToPaise(bills) : 0;
-    if ((income.trim() && inc === null) || sav === null || bil === null) return setError("Money is in rupees, for example 50000.");
+    if ((income.trim() && inc === null) || sav === null) return setError("Money is in rupees, for example 50000.");
     if (areas.length === 0) return setError("Pick at least one life area.");
 
     setBusy(true);
@@ -72,7 +71,6 @@ export default function SettingsPage() {
         disabled_modules: MODULES.map((m) => m.key).filter((k) => !modules.includes(k)),
         monthly_income_paise: inc,
         savings_target_paise: sav,
-        fixed_bills_paise: bil,
       });
       await app.refreshProfile();
       app.bumpData();
@@ -140,7 +138,12 @@ export default function SettingsPage() {
         <h2 id="money-h" className="font-display text-xl font-semibold">Money targets (₹ per month)</h2>
         <Field label="Income" hint="Needed for safe to spend.">{(f) => <input {...f} inputMode="decimal" className={`${inputClass} tabular`} value={income} onChange={(e) => setIncome(e.target.value)} />}</Field>
         <Field label="Savings target">{(f) => <input {...f} inputMode="decimal" className={`${inputClass} tabular`} value={savings} onChange={(e) => setSavings(e.target.value)} />}</Field>
-        <Field label="Fixed bills, total">{(f) => <input {...f} inputMode="decimal" className={`${inputClass} tabular`} value={bills} onChange={(e) => setBills(e.target.value)} />}</Field>
+        <p className="text-[15px] text-muted">
+          Bills, EMIs and subscriptions are added one by one, so each is counted once.{" "}
+          <Link href="/life/money/bills" className="tap inline-flex items-center font-semibold underline">
+            Manage bills
+          </Link>
+        </p>
       </section>
 
       <section aria-labelledby="areas-h" className="flex flex-col gap-3 rounded-2xl bg-surface p-5">

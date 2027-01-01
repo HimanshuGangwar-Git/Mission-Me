@@ -3,7 +3,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { e2e, hasTwoUsers, hasSupabase, SKIP_REASON } from "./env";
 
 // Tables that hold personal data. Every one must be owner-only.
-const TABLES = ["profiles", "habits", "habit_logs", "tasks", "work_logs", "money_entries", "health_logs", "day_states", "debriefs"];
+const TABLES = [
+  "profiles", "habits", "habit_logs", "tasks", "work_logs", "money_entries", "health_logs", "day_states", "debriefs",
+  "accounts", "savings_goals", "investments", "obligations", "import_batches", "transfers", "budgets", "loans", "loan_payments",
+];
 
 async function clientFor(email: string, password: string): Promise<SupabaseClient> {
   const client = createClient(e2e.url, e2e.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });

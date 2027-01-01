@@ -36,6 +36,13 @@ const CATEGORIES: Array<[string, RegExp]> = [
   ["Fun", /\b(movies?|games?|drinks?|concert|outing)\b/],
 ];
 
+/** The category a text most likely belongs to, or null. Used for lines from a bank statement. */
+export function guessCategory(text: string): string | null {
+  const lower = text.toLowerCase();
+  const match = CATEGORIES.find(([, re]) => re.test(lower));
+  return match ? match[0] : null;
+}
+
 const PAYMENT_MODES: Array<[string, RegExp]> = [
   ["UPI", /\b(upi|gpay|phonepe|paytm)\b/],
   ["Cash", /\bcash\b/],

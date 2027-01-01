@@ -12,14 +12,46 @@ export const EXPORT_TABLES = [
   "health_logs",
   "day_states",
   "debriefs",
+  "accounts",
+  "savings_goals",
+  "investments",
+  "obligations",
+  "import_batches",
+  "transfers",
+  "budgets",
+  "loans",
+  "loan_payments",
 ] as const;
 
+type ExportTable = (typeof EXPORT_TABLES)[number];
+
+// Rows are read in pages of this size. The server returns at most 1000 rows per request, so one request could drop rows.
+const PAGE_SIZE = 1000;
+
+// The column that orders a table's rows without repeats. Most tables have an id; these two do not.
+const ORDER_BY: Partial<Record<ExportTable, string>> = { profiles: "user_id", day_states: "state_date" };
+
+async function fetchTable(db: Db, table: ExportTable): Promise<Record<string, unknown>[]> {
+  const orderBy = ORDER_BY[table] ?? "id";
+  const rows: Record<string, unknown>[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await db
+      .from(table)
+      .select("*")
+      .order(orderBy, { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw new Error(`Could not export ${table}: ${error.message}`);
+    const page = (data ?? []) as Record<string, unknown>[];
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) return rows;
+  }
+}
+
+/** Every table of the signed-in user's rows, deleted rows included. Receipt photos are not in it: only their paths are. */
 export async function fetchAllUserData(db: Db): Promise<Record<string, Record<string, unknown>[]>> {
   const out: Record<string, Record<string, unknown>[]> = {};
   for (const table of EXPORT_TABLES) {
-    const { data, error } = await db.from(table).select("*");
-    if (error) throw new Error(`Could not export ${table}: ${error.message}`);
-    out[table] = (data ?? []) as Record<string, unknown>[];
+    out[table] = await fetchTable(db, table);
   }
   return out;
 }

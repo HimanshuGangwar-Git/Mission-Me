@@ -56,8 +56,138 @@ export type MoneyEntryRow = {
   category: string;
   payment_mode: string | null;
   note: string;
+  /** Null for entries logged before accounts existed, or not yet assigned. */
+  account_id: string | null;
+  /** Set when this expense pays a bill, EMI or subscription. */
+  obligation_id: string | null;
+  /** Storage path of the receipt photo in the private "receipts" bucket. */
+  receipt_path: string | null;
+  import_batch_id: string | null;
+  /** Identifies an imported bank row, so the same row is never imported twice. */
+  import_fingerprint: string | null;
   deleted_at: string | null;
   created_at: string;
+  updated_at: string;
+};
+
+export type AccountKind = "cash" | "bank" | "credit_card" | "wallet";
+
+export type AccountRow = {
+  id: string;
+  name: string;
+  kind: AccountKind;
+  last4: string | null;
+  /** Negative for a credit card that is already owed money. */
+  opening_balance_paise: number;
+  archived: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+/** A place money can sit: an account, a savings goal or an investment. */
+export type PotKind = "account" | "goal" | "investment";
+
+export type TransferRow = {
+  id: string;
+  from_kind: PotKind;
+  from_id: string;
+  to_kind: PotKind;
+  to_id: string;
+  amount_paise: number;
+  transfer_date: string;
+  note: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type BudgetRow = {
+  id: string;
+  category: string;
+  amount_paise: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ObligationKind = "bill" | "emi" | "subscription";
+export type ObligationFrequency = "monthly" | "quarterly" | "yearly";
+
+export type ObligationRow = {
+  id: string;
+  name: string;
+  kind: ObligationKind;
+  amount_paise: number;
+  frequency: ObligationFrequency;
+  due_day: number;
+  /** "YYYY-MM-01": the first month this bill is due. */
+  start_month: string;
+  /** Total number of payments (for an EMI). Null means no end. */
+  installments: number | null;
+  category: string;
+  note: string;
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SavingsGoalRow = {
+  id: string;
+  name: string;
+  target_paise: number;
+  target_date: string | null;
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type InvestmentKind = "fixed_deposit" | "mutual_fund" | "stocks" | "ppf" | "gold" | "other";
+
+export type InvestmentRow = {
+  id: string;
+  name: string;
+  kind: InvestmentKind;
+  current_value_paise: number;
+  value_date: string;
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LoanRow = {
+  id: string;
+  direction: "lent" | "borrowed";
+  person: string;
+  principal_paise: number;
+  start_date: string;
+  account_id: string;
+  note: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LoanPaymentRow = {
+  id: string;
+  loan_id: string;
+  account_id: string;
+  amount_paise: number;
+  payment_date: string;
+  note: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ImportBatchRow = {
+  id: string;
+  account_id: string | null;
+  file_name: string;
+  row_count: number;
+  imported_count: number;
+  skipped_count: number;
+  created_at: string;
+  updated_at: string;
 };
 
 export type HealthKind = "sleep" | "water" | "workout" | "mood" | "energy";

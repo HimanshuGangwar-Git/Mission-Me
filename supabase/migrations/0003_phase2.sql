@@ -2,31 +2,32 @@
 -- Adds to existing tables only; nothing is removed or renamed.
 -- Every new table has Row Level Security (owner only) and explicit grants.
 -- Run after 0001 and 0002.
+-- Safe to run again: each step checks whether it is already in place.
 
 -- ---------------------------------------------------------------------------
 -- Settings on profiles
 -- ---------------------------------------------------------------------------
 alter table public.profiles
-  add column ai_feedback_enabled boolean not null default false,
-  add column ai_journal_on boolean not null default false,
-  add column ai_money_on boolean not null default false,
-  add column ai_monthly_limit integer not null default 30 check (ai_monthly_limit between 0 and 1000),
-  add column reminders_on boolean not null default false,
-  add column reminder_morning_on boolean not null default true,
-  add column reminder_tasks_on boolean not null default true,
-  add column reminder_habits_on boolean not null default true,
-  add column reminder_debrief_on boolean not null default true,
-  add column reminder_morning_time time not null default '07:30',
-  add column reminder_tasks_time time not null default '09:00',
-  add column reminder_habits_time time not null default '20:00',
-  add column reminder_quiet_start time not null default '22:00',
-  add column reminder_quiet_end time not null default '07:00',
-  add column reminder_daily_max smallint not null default 3 check (reminder_daily_max between 0 and 10);
+  add column if not exists ai_feedback_enabled boolean not null default false,
+  add column if not exists ai_journal_on boolean not null default false,
+  add column if not exists ai_money_on boolean not null default false,
+  add column if not exists ai_monthly_limit integer not null default 30 check (ai_monthly_limit between 0 and 1000),
+  add column if not exists reminders_on boolean not null default false,
+  add column if not exists reminder_morning_on boolean not null default true,
+  add column if not exists reminder_tasks_on boolean not null default true,
+  add column if not exists reminder_habits_on boolean not null default true,
+  add column if not exists reminder_debrief_on boolean not null default true,
+  add column if not exists reminder_morning_time time not null default '07:30',
+  add column if not exists reminder_tasks_time time not null default '09:00',
+  add column if not exists reminder_habits_time time not null default '20:00',
+  add column if not exists reminder_quiet_start time not null default '22:00',
+  add column if not exists reminder_quiet_end time not null default '07:00',
+  add column if not exists reminder_daily_max smallint not null default 3 check (reminder_daily_max between 0 and 10);
 
 -- ---------------------------------------------------------------------------
 -- AI usage: calls to Claude per calendar month, for the monthly limit
 -- ---------------------------------------------------------------------------
-create table public.ai_usage (
+create table if not exists public.ai_usage (
   user_id uuid not null references auth.users (id) on delete cascade,
   usage_month date not null,
   calls integer not null default 0 check (calls >= 0),
@@ -38,7 +39,7 @@ create table public.ai_usage (
 -- ---------------------------------------------------------------------------
 -- Push subscriptions: one row per device that allowed notifications
 -- ---------------------------------------------------------------------------
-create table public.push_subscriptions (
+create table if not exists public.push_subscriptions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   endpoint text not null unique check (char_length(endpoint) <= 2000),
@@ -52,7 +53,7 @@ create table public.push_subscriptions (
 -- ---------------------------------------------------------------------------
 -- Reminder log: what was sent, so no reminder is sent twice and the daily maximum holds
 -- ---------------------------------------------------------------------------
-create table public.reminder_log (
+create table if not exists public.reminder_log (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   reminder_date date not null,
@@ -66,7 +67,7 @@ create table public.reminder_log (
 -- ---------------------------------------------------------------------------
 -- Projects
 -- ---------------------------------------------------------------------------
-create table public.projects (
+create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   name text not null check (char_length(name) between 1 and 120),
@@ -81,7 +82,7 @@ create table public.projects (
 -- ---------------------------------------------------------------------------
 -- Goals: yearly goal → monthly milestone → weekly step. Tasks link to a goal.
 -- ---------------------------------------------------------------------------
-create table public.goals (
+create table if not exists public.goals (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   parent_id uuid references public.goals (id) on delete cascade,
@@ -93,7 +94,7 @@ create table public.goals (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index goals_user_parent_idx on public.goals (user_id, parent_id);
+create index if not exists goals_user_parent_idx on public.goals (user_id, parent_id);
 
 -- A goal's parent must belong to the same user, and the levels must step down: yearly → monthly → weekly.
 create or replace function public.check_goal_parent()
@@ -118,6 +119,7 @@ begin
 end;
 $$;
 
+drop trigger if exists goals_check_parent on public.goals;
 create trigger goals_check_parent before insert or update on public.goals
   for each row execute function public.check_goal_parent();
 
@@ -125,10 +127,10 @@ create trigger goals_check_parent before insert or update on public.goals
 -- Tasks can belong to a project and a goal. Both must belong to the same user.
 -- ---------------------------------------------------------------------------
 alter table public.tasks
-  add column project_id uuid references public.projects (id) on delete set null,
-  add column goal_id uuid references public.goals (id) on delete set null;
-create index tasks_user_project_idx on public.tasks (user_id, project_id);
-create index tasks_user_goal_idx on public.tasks (user_id, goal_id);
+  add column if not exists project_id uuid references public.projects (id) on delete set null,
+  add column if not exists goal_id uuid references public.goals (id) on delete set null;
+create index if not exists tasks_user_project_idx on public.tasks (user_id, project_id);
+create index if not exists tasks_user_goal_idx on public.tasks (user_id, goal_id);
 
 create or replace function public.check_task_links()
 returns trigger
@@ -150,6 +152,7 @@ begin
 end;
 $$;
 
+drop trigger if exists tasks_check_links on public.tasks;
 create trigger tasks_check_links before insert or update of project_id, goal_id on public.tasks
   for each row execute function public.check_task_links();
 
@@ -162,7 +165,8 @@ declare
 begin
   foreach t in array array['ai_usage','push_subscriptions','reminder_log','projects','goals']
   loop
-    execute format('create trigger %I_set_updated_at before update on public.%I for each row execute function public.set_updated_at()', t, t);
+    execute format('drop trigger if exists %I on public.%I', t || '_set_updated_at', t);
+    execute format('create trigger %I before update on public.%I for each row execute function public.set_updated_at()', t || '_set_updated_at', t);
   end loop;
 end;
 $$;
@@ -180,6 +184,7 @@ begin
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
+    execute format('drop policy if exists %I on public.%I', t || '_owner_select', t);
     execute format('create policy %I on public.%I for select to authenticated using (user_id = (select auth.uid()))', t || '_owner_select', t);
   end loop;
 end;
@@ -194,9 +199,13 @@ begin
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
+    execute format('drop policy if exists %I on public.%I', t || '_owner_select', t);
     execute format('create policy %I on public.%I for select to authenticated using (user_id = (select auth.uid()))', t || '_owner_select', t);
+    execute format('drop policy if exists %I on public.%I', t || '_owner_insert', t);
     execute format('create policy %I on public.%I for insert to authenticated with check (user_id = (select auth.uid()))', t || '_owner_insert', t);
+    execute format('drop policy if exists %I on public.%I', t || '_owner_update', t);
     execute format('create policy %I on public.%I for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()))', t || '_owner_update', t);
+    execute format('drop policy if exists %I on public.%I', t || '_owner_delete', t);
     execute format('create policy %I on public.%I for delete to authenticated using (user_id = (select auth.uid()))', t || '_owner_delete', t);
   end loop;
 end;

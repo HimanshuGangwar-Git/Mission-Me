@@ -32,7 +32,6 @@ export default function OnboardingPage() {
   const [habits, setHabits] = useState<string[]>(STARTER_HABITS);
   const [income, setIncome] = useState("");
   const [savings, setSavings] = useState("");
-  const [bills, setBills] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -46,7 +45,7 @@ export default function OnboardingPage() {
     if (step === 2 && areas.length === 0) return "Pick at least one life area.";
     if (step === 3 && habits.filter((h) => h.trim()).length !== 3) return "Name all three starter habits, or edit them.";
     if (step === 4) {
-      for (const v of [income, savings, bills]) {
+      for (const v of [income, savings]) {
         if (v.trim() && parseRupeesToPaise(v) === null) return "Enter money in rupees, for example 50000.";
       }
     }
@@ -56,11 +55,10 @@ export default function OnboardingPage() {
   async function finish(skipMoney: boolean) {
     setError(null);
     const money = skipMoney
-      ? { monthly_income_paise: null, savings_target_paise: 0, fixed_bills_paise: 0 }
+      ? { monthly_income_paise: null, savings_target_paise: 0 }
       : {
           monthly_income_paise: income.trim() ? parseRupeesToPaise(income) : null,
           savings_target_paise: savings.trim() ? (parseRupeesToPaise(savings) ?? 0) : 0,
-          fixed_bills_paise: bills.trim() ? (parseRupeesToPaise(bills) ?? 0) : 0,
         };
     const disabled = MODULE_OPTIONS.map((m) => m.key).filter((k) => !modulesOn.includes(k));
     setSaving(true);
@@ -179,9 +177,7 @@ export default function OnboardingPage() {
           <Field label="Monthly savings target (₹)">
             {(p) => <input {...p} inputMode="decimal" className={`${inputClass} tabular`} value={savings} onChange={(e) => setSavings(e.target.value)} />}
           </Field>
-          <Field label="Fixed bills each month, total (₹)" hint="Rent, EMIs and subscriptions added together.">
-            {(p) => <input {...p} inputMode="decimal" className={`${inputClass} tabular`} value={bills} onChange={(e) => setBills(e.target.value)} />}
-          </Field>
+          <p className="text-[15px] text-muted">You can add bills, EMIs and subscriptions one by one later, on the Money page.</p>
         </div>
       ) : null}
 
