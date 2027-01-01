@@ -20,7 +20,10 @@
   --star: #b8860b;
   --focus: #3553d9;
   --danger: #b42318;
+  --on-danger: #ffffff;
   --ok: #15785b;
+  --on-ok: #ffffff;
+  --on-personal: #ffffff;
 }
 
 [data-theme="dark"] {
@@ -42,7 +45,10 @@
   --star: #ffd77a;
   --focus: #8fa6ff;
   --danger: #ff8a80;
+  --on-danger: #1b0f0d;
   --ok: #47c9a4;
+  --on-ok: #062318;
+  --on-personal: #062230;
 }
 
 @theme inline {
@@ -60,7 +66,10 @@
   --color-content: var(--content);
   --color-personal: var(--personal);
   --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
   --color-ok: var(--ok);
+  --color-on-ok: var(--on-ok);
+  --color-on-personal: var(--on-personal);
   --font-display: var(--font-display-face), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-body-face), "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -116,6 +125,22 @@ body {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: draw 1200ms ease-out 300ms forwards;
+}
+
+/* Sheets ease in over 200 ms. The reduced-motion rule below turns this off. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-sheet {
+  animation: sheet-in 200ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -190,7 +190,8 @@ export type ImportBatchRow = {
   updated_at: string;
 };
 
-export type HealthKind = "sleep" | "water" | "workout" | "mood" | "energy";
+/** sleep and water are minutes and ml. steps are a count. weight is grams. mood and energy are 1 to 5. */
+export type HealthKind = "sleep" | "water" | "workout" | "mood" | "energy" | "steps" | "weight" | "meal";
 
 export type HealthLogRow = {
   id: string;
@@ -198,6 +199,10 @@ export type HealthLogRow = {
   kind: HealthKind;
   value: number | null;
   title: string;
+  /** Meal photo in the private health-photos bucket. Null for every other kind. */
+  photo_path: string | null;
+  /** Where the value came from. Manual entry for now. */
+  source: string;
   deleted_at: string | null;
   created_at: string;
 };
@@ -339,6 +344,165 @@ export type ContentPerformanceRow = {
 export type ContentSettingsRow = {
   user_id: string;
   posts_per_week: number;
+  created_at: string;
+  updated_at: string;
+};
+
+// ---------- Phase 5: Health (medicines and appointments) ----------
+
+export type HealthMedicineRow = {
+  id: string;
+  name: string;
+  dose: string;
+  /** "HH:MM:SS" from Postgres, one per dose slot. */
+  times: string[];
+  notes: string;
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HealthDoseLogRow = {
+  id: string;
+  medicine_id: string;
+  log_date: string;
+  /** "HH:MM:SS" from Postgres: the dose slot that was ticked. */
+  slot: string;
+  taken: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HealthAppointmentRow = {
+  id: string;
+  title: string;
+  /** UTC timestamp. Shown in Asia/Kolkata. */
+  starts_at: string;
+  place: string;
+  notes: string;
+  done: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+// ---------- Phase 5: Journal ----------
+
+export type JournalEntryRow = {
+  id: string;
+  entry_date: string;
+  prompt: string;
+  body: string;
+  gratitude: string[];
+  /** Paths in the private journal-photos bucket, at most four. */
+  photo_paths: string[];
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+// ---------- Phase 5: Learning ----------
+
+export type LearningKind = "book" | "course" | "skill" | "other";
+export type LearningStatus = "planned" | "in_progress" | "done";
+
+export type LearningItemRow = {
+  id: string;
+  title: string;
+  kind: LearningKind;
+  provider: string;
+  status: LearningStatus;
+  progress_current: number;
+  /** Null when no total is set, for example for a skill. */
+  progress_total: number | null;
+  unit: string;
+  target_date: string | null;
+  started_on: string | null;
+  finished_on: string | null;
+  archived: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type LearningNoteRow = {
+  id: string;
+  item_id: string;
+  body: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+// ---------- Phase 5: People ----------
+
+export type PersonRow = {
+  id: string;
+  name: string;
+  relationship: string;
+  birth_month: number | null;
+  birth_day: number | null;
+  birth_year: number | null;
+  /** Null means no catch-up reminder. */
+  catch_up_days: number | null;
+  last_contact_on: string | null;
+  gift_ideas: string[];
+  notes: string;
+  archived: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+// ---------- Phase 5: Home and documents ----------
+
+export type HomeKind = "renewal" | "warranty" | "chore" | "travel";
+
+export type HomeItemRow = {
+  id: string;
+  kind: HomeKind;
+  title: string;
+  notes: string;
+  /** Renewal or warranty end, chore due date, or travel start. */
+  item_date: string | null;
+  /** Travel end. */
+  end_date: string | null;
+  repeat_every_days: number | null;
+  last_done_on: string | null;
+  done: boolean;
+  archived: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ShoppingItemRow = {
+  id: string;
+  list_name: string;
+  name: string;
+  quantity: string;
+  done: boolean;
+  sort_order: number;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type DocumentCategory = "identity" | "insurance" | "property" | "vehicle" | "finance" | "other";
+
+export type DocumentRow = {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  expires_on: string | null;
+  notes: string;
+  /** Path in the private documents bucket. Null when only the details are kept. */
+  file_path: string | null;
+  file_name: string;
+  file_type: string;
+  file_size: number | null;
+  home_item_id: string | null;
+  deleted_at: string | null;
   created_at: string;
   updated_at: string;
 };

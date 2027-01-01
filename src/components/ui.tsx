@@ -15,7 +15,7 @@ export function Button({ variant = "secondary", block, className = "", ...props 
     primary: "bg-marigold text-on-marigold hover:brightness-95",
     secondary: "bg-surface-2 text-fg hover:brightness-95",
     ghost: "text-fg hover:bg-surface-2",
-    danger: "bg-danger text-white hover:brightness-95",
+    danger: "bg-danger text-on-danger hover:brightness-95",
   };
   return <button {...props} className={`${base} ${variants[variant]} ${block ? "w-full" : ""} ${className}`} />;
 }
@@ -60,6 +60,9 @@ export const inputClass =
   "tap w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-fg placeholder:text-muted focus:border-work";
 
 // ---------- Sheet (modal) ----------
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
 export function Sheet({
   open,
   onClose,
@@ -85,10 +88,29 @@ export function Sheet({
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    const first = panelRef.current?.querySelector<HTMLElement>("input,select,textarea,button");
+    const panel = panelRef.current;
+    // Focus the first field of the form, not the close button.
+    const first = panel?.querySelector<HTMLElement>("input:not([type=hidden]),select,textarea") ?? panel?.querySelector<HTMLElement>("button");
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current();
+      if (e.key === "Escape") {
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab" || !panel) return;
+      // Tab and Shift+Tab stay inside the dialog, so keyboard users never reach the page behind it.
+      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (items.length === 0) return;
+      const firstItem = items[0]!;
+      const lastItem = items[items.length - 1]!;
+      const active = document.activeElement;
+      if (e.shiftKey && (active === firstItem || !panel.contains(active))) {
+        e.preventDefault();
+        lastItem.focus();
+      } else if (!e.shiftKey && (active === lastItem || !panel.contains(active))) {
+        e.preventDefault();
+        firstItem.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -105,7 +127,7 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[92dvh] w-full flex-col rounded-t-3xl bg-surface shadow-xl md:max-w-lg md:rounded-3xl"
+        className="animate-sheet flex max-h-[92dvh] w-full flex-col rounded-t-3xl bg-surface shadow-xl md:max-w-lg md:rounded-3xl"
       >
         <div className="flex items-center justify-between gap-3 px-5 pt-5">
           <h2 id={titleId} className="font-display text-xl font-semibold">
@@ -215,6 +237,18 @@ export function EmptyBlock({ title, text, action }: { title: string; text: strin
       <p className="font-display text-lg font-semibold">{title}</p>
       <p className="mt-1 text-[15px] text-muted">{text}</p>
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
+    </div>
+  );
+}
+
+// ---------- Progress ----------
+/** A bar for progress through a book, course or skill. Shows nothing when there is no total to measure against. */
+export function ProgressBar({ percent, label }: { percent: number | null; label: string }) {
+  if (percent === null) return null;
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  return (
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={`${value}%`} className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
+      <div className="h-full rounded-full bg-marigold transition-[width] duration-200" style={{ width: `${value}%` }} />
     </div>
   );
 }

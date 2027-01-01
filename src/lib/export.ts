@@ -27,7 +27,24 @@ export const EXPORT_TABLES = [
   "content_templates",
   "content_performance",
   "content_settings",
+  "projects",
+  "goals",
+  "health_medicines",
+  "health_dose_logs",
+  "health_appointments",
+  "journal_entries",
+  "learning_items",
+  "learning_notes",
+  "people",
+  "home_items",
+  "shopping_items",
+  "documents",
 ] as const;
+
+// Tables that belong to the user but hold app plumbing, not their content. They are left out of the export:
+// push subscriptions hold device keys, and the other two are an internal usage counter and a reminder record.
+// Account deletion still removes them. A test fails if a new user table is in neither list.
+export const INTERNAL_TABLES = ["ai_usage", "push_subscriptions", "reminder_log"] as const;
 
 type ExportTable = (typeof EXPORT_TABLES)[number];
 
@@ -53,7 +70,7 @@ async function fetchTable(db: Db, table: ExportTable): Promise<Record<string, un
   }
 }
 
-/** Every table of the signed-in user's rows, deleted rows included. Receipt photos are not in it: only their paths are. */
+/** Every table of the signed-in user's rows, deleted rows included. Photos and files are not in it: only their paths are. */
 export async function fetchAllUserData(db: Db): Promise<Record<string, Record<string, unknown>[]>> {
   const out: Record<string, Record<string, unknown>[]> = {};
   for (const table of EXPORT_TABLES) {

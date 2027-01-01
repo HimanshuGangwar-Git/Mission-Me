@@ -29,7 +29,19 @@ const ROUTES = [
   "/life/content/performance",
   "/life/content/c-idea-2",
   "/life/content/c-idea-5",
+  "/life/journal",
+  "/life/learning",
+  "/life/learning/l-book",
+  "/life/people",
+  "/life/people/p-alex",
+  "/life/home",
+  "/life/home/documents",
+  "/life/health/medicines",
+  "/life/health/appointments",
+  "/search?q=milk",
   "/review",
+  "/review/month",
+  "/review/year",
   "/settings",
   "/debrief",
   "/onboarding",
@@ -72,7 +84,11 @@ for (const view of VIEWS) {
       });
       await page.goto(BASE + route, { waitUntil: "networkidle" }).catch((e) => problems.push(`${route}: ${e.message}`));
       await page.waitForTimeout(400);
-      const file = join(out, `${route.replace(/\//g, "_") || "_root"}-${view.name}-${theme}.png`.replace(/^_+/, "root_"));
+      // A page wider than the screen scrolls sideways on a phone. Report how many pixels it overflows by.
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (overflow > 0) problems.push(`${route} ${view.name} ${theme}: page is ${overflow}px wider than the screen`);
+      const slug = route.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "root";
+      const file = join(out, `${slug}-${view.name}-${theme}.png`);
       await page.screenshot({ path: file, fullPage: true });
       await page.close();
     }
@@ -85,8 +101,11 @@ for (const view of VIEWS) {
   const page = await context.newPage();
   page.on("pageerror", (e) => problems.push(`login signed-out: pageerror ${e.message}`));
   await page.goto(BASE + "/login", { waitUntil: "networkidle" });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (overflow > 0) problems.push(`login signed-out: page is ${overflow}px wider than the screen`);
   await page.screenshot({ path: join(out, "login-signed-out-phone-light.png"), fullPage: true });
   await context.close();
 }
 await browser.close();
-console.log(problems.length ? problems.join("\n") : "no page errors or console errors");
+console.log(problems.length ? problems.join("\n") : "no page errors, console errors or sideways scrolling");
+if (problems.length) process.exitCode = 1;

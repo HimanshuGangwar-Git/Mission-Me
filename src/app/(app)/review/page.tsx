@@ -49,6 +49,17 @@ export default function ReviewPage() {
     <div className="flex flex-col gap-6">
       <h1 className="font-display text-3xl font-semibold">Review</h1>
 
+      <nav aria-label="Review periods" className="grid gap-3 md:grid-cols-2">
+        <Link href="/review/month" className="tap flex flex-col gap-1 rounded-2xl bg-surface p-5">
+          <span className="font-display text-lg font-semibold">This month</span>
+          <span className="text-[15px] text-muted">Score, missions, health, money, work and more for one month.</span>
+        </Link>
+        <Link href="/review/year" className="tap flex flex-col gap-1 rounded-2xl bg-surface p-5">
+          <span className="font-display text-lg font-semibold">This year</span>
+          <span className="text-[15px] text-muted">The year in numbers, and each month side by side.</span>
+        </Link>
+      </nav>
+
       {debriefs.length === 0 ? (
         <EmptyBlock
           title="No days reviewed yet"

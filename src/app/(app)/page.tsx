@@ -409,7 +409,7 @@ export default function TodayPage() {
                   onChange={() => (t.status === "done" ? reopen(t) : doneAction(t))}
                 />
                 <button className="tap flex min-w-0 flex-1 flex-col items-start text-left" onClick={() => setTaskSheet({ task: t, open: true })}>
-                  <span className={`truncate text-[16px] ${t.status === "done" ? "text-muted line-through" : ""}`}>{t.title}</span>
+                  <span className={`max-w-full truncate text-[16px] ${t.status === "done" ? "text-muted line-through" : ""}`}>{t.title}</span>
                   <span className="text-sm text-muted tabular">
                     {t.planned_time ? t.planned_time.slice(0, 5) : "Any time"}
                     {t.life_area ? ` · ${t.life_area}` : ""}
@@ -629,7 +629,7 @@ function HabitChip({ habit, done, onToggle, onLong }: { habit: HabitRow; done: b
         e.preventDefault();
         onLong();
       }}
-      className={`tap flex items-center gap-2 rounded-full px-4 text-[15px] ${done ? "bg-ok text-white" : "bg-surface"}`}
+      className={`tap flex items-center gap-2 rounded-full px-4 text-[15px] ${done ? "bg-ok text-on-ok" : "bg-surface"}`}
     >
       <span aria-hidden>{done ? "✓" : "○"}</span>
       {habit.name}
