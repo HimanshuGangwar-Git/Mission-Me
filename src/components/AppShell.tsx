@@ -15,6 +15,8 @@ const ITEMS = [
 
 // Full-screen flows have no navigation.
 const FULL_SCREEN = ["/onboarding", "/debrief"];
+// The Content board and calendar show six stages or seven days side by side, so they get a wider page.
+const WIDE_PAGES = ["/life/content", "/life/content/calendar"];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -65,7 +67,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             You are offline. Showing saved data. Quick Add entries will sync when you reconnect.
           </p>
         ) : null}
-        <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-32 pt-4 md:px-8 md:pb-12 md:pt-8">{children}</main>
+        {/* Only the wide Content pages change width, so forms and other pages keep their reading width. */}
+        <main id="main" className={`mx-auto w-full ${WIDE_PAGES.includes(pathname) ? "max-w-6xl" : "max-w-3xl"} px-4 pb-32 pt-4 md:px-8 md:pb-12 md:pt-8`}>{children}</main>
       </div>
 
       {/* Phone bottom bar */}

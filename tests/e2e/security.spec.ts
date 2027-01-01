@@ -6,6 +6,7 @@ import { e2e, hasTwoUsers, hasSupabase, SKIP_REASON } from "./env";
 const TABLES = [
   "profiles", "habits", "habit_logs", "tasks", "work_logs", "money_entries", "health_logs", "day_states", "debriefs",
   "accounts", "savings_goals", "investments", "obligations", "import_batches", "transfers", "budgets", "loans", "loan_payments",
+  "content_items", "content_versions", "content_steps", "content_templates", "content_performance", "content_settings",
 ];
 
 async function clientFor(email: string, password: string): Promise<SupabaseClient> {

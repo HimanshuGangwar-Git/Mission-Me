@@ -8,7 +8,8 @@ const ONBOARDING_HEADING = "Let's set up your day";
 /**
  * Clears what the tests create, so each run starts from the same place.
  * Removes the "E2E mission" tasks, this test user's debriefs (one per day, so a second run would be blocked),
- * and every money row the Money tests made. Money test rows always start with "E2E " so they can be found.
+ * every money row the Money tests made, and every content row the Content tests made. Test rows always start
+ * with "E2E " (Plan tasks made from steps start with "Content: E2E ") so they can be found.
  * Runs as the test user, so row level security limits it to that user's own rows.
  */
 export async function clearJourneyData(email: string, password: string) {
@@ -38,15 +39,31 @@ export async function clearJourneyData(email: string, password: string) {
     if (error) throw new Error(`Could not clear ${table}: ${error.message}`);
   }
 
-  // Receipt photos the tests uploaded: each user's files sit in folders named by entry id.
+  // Content: performance rows first, then the Plan tasks made from steps, then the ideas (their versions and steps
+  // go with them), then templates. The weekly target goes last, so the next run starts from the default.
+  const contentSteps: Array<[string, PromiseLike<{ error: { message: string } | null }>]> = [
+    ["content_performance", db.from("content_performance").delete().like("topic", "E2E %")],
+    ["tasks", db.from("tasks").delete().like("title", "Content: E2E %")],
+    ["content_items", db.from("content_items").delete().like("name", "E2E %")],
+    ["content_templates", db.from("content_templates").delete().like("name", "E2E %")],
+    ["content_settings", db.from("content_settings").delete().gte("created_at", "1900-01-01")],
+  ];
+  for (const [table, step] of contentSteps) {
+    const { error } = await step;
+    if (error) throw new Error(`Could not clear ${table}: ${error.message}`);
+  }
+
+  // Receipt photos and content cover pictures the tests uploaded: each user's files sit in folders named by entry id.
   const userId = signIn.user?.id;
   if (userId) {
-    const bucket = db.storage.from("receipts");
-    const { data: folders } = await bucket.list(userId, { limit: 1000 });
-    for (const folder of folders ?? []) {
-      const { data: files } = await bucket.list(`${userId}/${folder.name}`, { limit: 1000 });
-      const paths = (files ?? []).map((f) => `${userId}/${folder.name}/${f.name}`);
-      if (paths.length > 0) await bucket.remove(paths);
+    for (const bucketName of ["receipts", "content-covers"]) {
+      const bucket = db.storage.from(bucketName);
+      const { data: folders } = await bucket.list(userId, { limit: 1000 });
+      for (const folder of folders ?? []) {
+        const { data: files } = await bucket.list(`${userId}/${folder.name}`, { limit: 1000 });
+        const paths = (files ?? []).map((f) => `${userId}/${folder.name}/${f.name}`);
+        if (paths.length > 0) await bucket.remove(paths);
+      }
     }
   }
 }

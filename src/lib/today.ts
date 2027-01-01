@@ -11,6 +11,7 @@ export const MODULES = [
   { key: "health", label: "Health", href: "/life/health", note: "Sleep, water, workouts, mood and energy" },
   { key: "work", label: "Work", href: "/life/work", note: "Work log and focus timer" },
   { key: "habits", label: "Habits", href: "/life/habits", note: "Daily and weekly habits" },
+  { key: "content", label: "Content", href: "/life/content", note: "Ideas, scripts, calendar and results" },
 ] as const;
 
 export type ModuleKey = (typeof MODULES)[number]["key"];
