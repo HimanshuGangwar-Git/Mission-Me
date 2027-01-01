@@ -15,6 +15,7 @@ import type {
   HealthLogRow,
   MoneyEntryRow,
   MoneyKind,
+  ObligationRow,
   ProfileRow,
   Star,
   TaskRow,
@@ -34,9 +35,9 @@ export class DataError extends Error {
   }
 }
 
-type Result<T> = { data: T | null; error: { message: string } | null };
+export type Result<T> = { data: T | null; error: { message: string } | null };
 
-function unwrap<T>(result: Result<T>): T {
+export function unwrap<T>(result: Result<T>): T {
   if (result.error) {
     const offline = typeof navigator !== "undefined" && navigator.onLine === false;
     throw new DataError(offline ? "You are offline." : result.error.message, offline ? "network" : "server");
@@ -77,7 +78,7 @@ export async function loadDayData(db: Db, userId: string, profile: ProfileRow, n
   const today = appToday(now, profile.day_end_time || DEFAULT_DAY_END, profile.timezone);
   const historyFrom = addDays(today, -120);
 
-  const [tasks, habits, habitLogs, workLogs, moneyMonth, healthToday, dayState, debrief] = await Promise.all([
+  const [tasks, habits, habitLogs, workLogs, moneyMonth, healthToday, dayState, debrief, obligations] = await Promise.all([
     db
       .from("tasks")
       .select("*")
@@ -98,6 +99,7 @@ export async function loadDayData(db: Db, userId: string, profile: ProfileRow, n
     db.from("health_logs").select("*").eq("user_id", userId).eq("log_date", today).is("deleted_at", null),
     db.from("day_states").select("state_date,rest_day").eq("user_id", userId).eq("state_date", today).maybeSingle(),
     db.from("debriefs").select("*").eq("user_id", userId).eq("debrief_date", today).maybeSingle(),
+    db.from("obligations").select("*").eq("user_id", userId),
   ]);
 
   return {
@@ -108,6 +110,7 @@ export async function loadDayData(db: Db, userId: string, profile: ProfileRow, n
     habitLogs: unwrap(habitLogs as Result<HabitLogRow[]>),
     workLogs: unwrap(workLogs as Result<WorkLogRow[]>),
     moneyMonth: unwrap(moneyMonth as Result<MoneyEntryRow[]>),
+    obligations: unwrap(obligations as Result<ObligationRow[]>),
     healthToday: unwrap(healthToday as Result<HealthLogRow[]>),
     dayState: unwrap(dayState as Result<DayStateRow | null>),
     debrief: unwrap(debrief as Result<DebriefRow | null>),
@@ -322,6 +325,11 @@ export type NewMoney = {
   category?: string;
   payment_mode?: string | null;
   note?: string;
+  /** The account the money went in or out of. Null until chosen. */
+  account_id?: string | null;
+  /** Set when this expense pays a bill, EMI or subscription. */
+  obligation_id?: string | null;
+  receipt_path?: string | null;
 };
 
 export async function addMoney(db: Db, userId: string, entry: NewMoney, id: string = newId()): Promise<void> {

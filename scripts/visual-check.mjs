@@ -7,7 +7,28 @@ import { join } from "node:path";
 const out = process.argv[2] ?? "shots";
 mkdirSync(out, { recursive: true });
 const BASE = process.env.BASE_URL ?? "http://localhost:3100";
-const ROUTES = ["/", "/plan", "/life", "/life/money", "/life/health", "/life/work", "/life/habits", "/review", "/settings", "/debrief", "/onboarding", "/login"];
+const ROUTES = [
+  "/",
+  "/plan",
+  "/life",
+  "/life/money",
+  "/life/money/accounts",
+  "/life/money/budgets",
+  "/life/money/bills",
+  "/life/money/savings",
+  "/life/money/lending",
+  "/life/money/investments",
+  "/life/money/net-worth",
+  "/life/money/import",
+  "/life/health",
+  "/life/work",
+  "/life/habits",
+  "/review",
+  "/settings",
+  "/debrief",
+  "/onboarding",
+  "/login",
+];
 const VIEWS = [
   { name: "phone", width: 390, height: 844 },
   { name: "laptop", width: 1440, height: 900 },

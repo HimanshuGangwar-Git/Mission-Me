@@ -3,6 +3,8 @@
 
 import { calculateDailyScore, type ScoreInputs, type ScoreResult } from "./score";
 import { calculateSafeToSpend, type SafeToSpendResult } from "./safeToSpend";
+import { commitmentsForMonth, flexibleSpent } from "./finance/commitments";
+import { monthStartOf } from "./finance/dates";
 import { dueToday } from "./habits";
 import { buildFeedback, type DayFacts, type HistoryPoint } from "./feedback";
 import type {
@@ -12,6 +14,7 @@ import type {
   HabitRow,
   HealthLogRow,
   MoneyEntryRow,
+  ObligationRow,
   ProfileRow,
   TaskRow,
   WorkLogRow,
@@ -29,6 +32,8 @@ export type DayData = {
   workLogs: WorkLogRow[];
   /** All money entries from the 1st of this month to today. */
   moneyMonth: MoneyEntryRow[];
+  /** Every bill, EMI and subscription, archived ones included (a bill paid this month still counts). */
+  obligations: ObligationRow[];
   /** Health entries for today. */
   healthToday: HealthLogRow[];
   dayState: DayStateRow | null;
@@ -78,20 +83,18 @@ export function computeDay(data: DayData, options: { debriefCompleted?: boolean 
   if (workoutMinutes !== null) healthProgress.push(Math.min(1, workoutMinutes / Math.max(1, profile.movement_target_minutes)));
 
   const moneyActive = active(data.moneyMonth);
-  const expensesBefore = moneyActive
-    .filter((m) => m.kind === "expense" && m.entry_date < today)
-    .reduce((sum, m) => sum + m.amount_paise, 0);
-  const expensesToday = moneyActive
-    .filter((m) => m.kind === "expense" && m.entry_date === today)
-    .reduce((sum, m) => sum + m.amount_paise, 0);
+  const monthKey = monthStartOf(today);
+  // Bills count once, as fixed spending. Only spending that is not a bill payment is flexible.
+  const commitments = commitmentsForMonth({ obligations: data.obligations, entries: moneyActive, monthKey, today });
+  const flexible = flexibleSpent(moneyActive, monthKey, today);
   const spendRecordedToday = moneyActive.some((m) => m.entry_date === today && (m.kind === "expense" || m.kind === "no_spend"));
 
   const safe = calculateSafeToSpend({
     incomePaise: profile.monthly_income_paise,
     savingsTargetPaise: profile.savings_target_paise,
-    fixedBillsPaise: profile.fixed_bills_paise,
-    flexibleSpentBeforeTodayPaise: expensesBefore,
-    flexibleSpentTodayPaise: expensesToday,
+    fixedBillsPaise: commitments.fixedPaise,
+    flexibleSpentBeforeTodayPaise: flexible.beforeTodayPaise,
+    flexibleSpentTodayPaise: flexible.todayPaise,
     today,
   });
 
